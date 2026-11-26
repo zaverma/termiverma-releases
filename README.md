@@ -12,26 +12,32 @@ bastion, keep an offline inventory and reuse command libraries. **Factory for
 Pro** runs snippets or local Ansible playbooks against selected devices, with a
 queue, per-device results and cancellation.
 
-**Version covered: 0.6.4.** Available installers and their release notes are listed
-on the [release page](https://github.com/zaverma/termiverma-releases/releases/latest).
+**Source features covered: 0.6.7.** This source update does not publish installers.
+Available installers and their release notes are listed on the
+[release page](https://github.com/zaverma/termiverma-releases/releases/latest).
 
 This repository distributes application binaries, update metadata and release
 notes. Termiverma is proprietary commercial software by **zaverma**; its source
 code is not distributed here.
 
-## What's new in 0.6.4
+## What's new in 0.6.7
 
-- **Factory workspace:** compact device/resource cards, read-only previews,
-  clearer per-device status and a separate Live log.
-- **Explicit CLI-error policy:** Snippet Factory can continue after ordinary
-  CLI errors when selected before review. Strict stopping remains the default;
-  observed errors still give the job a failed result.
-- **Linux window controls:** Minimize, Maximize/Restore and Close share the
-  application header, without an extra system titlebar.
-- **Linux shortcuts:** choose whether to add an AppImage to the application
-  menu, then create, update or remove its shortcut in **Settings → About**.
-- **Linux startup:** unusable explicit `XCURSOR_SIZE` values are corrected before
-  GTK starts, without changing valid cursor or display-backend preferences.
+- **Saved SSH identities:** import a private key into Vault and reuse it from
+  several accounts. Original key encryption is preserved; remembering its
+  passphrase is optional. Direct/bastion SSH and Snippet Factory are supported.
+- **Forgot password:** reset saved secrets from startup, Unlock Vault or Security
+  settings after native OS confirmation and a final warning. Non-secret account
+  definitions, links, inventory and configuration remain; passwords, tokens and
+  imported keys must be added again. External SSH key files are untouched.
+- **Vault v4:** secret material is encrypted separately from account/identity
+  definitions. Unlock an older Vault once to migrate those definitions. Unknown
+  definitions cannot be recovered if the old password is already lost. Older
+  applications cannot open v4; a consistent backup needs Vault and catalogue.
+- **Terminal themes:** choose light and dark terminal profiles that follow the
+  application's theme, or retain independent terminal colors.
+- **Workflow fixes:** fresh Enter confirms saved Telnet credentials through a
+  bastion; Linux can recreate a removed AppImage shortcut; Factory has a calmer
+  progress indicator and orange Running states.
 
 ## At a glance
 
@@ -41,7 +47,8 @@ code is not distributed here.
 | **Workspaces** | Combine up to four terminals in columns, rows or a 2×2 grid; resize, detach and move live sessions between windows. |
 | **SSH bastion** | Assign an inventory host as a gateway and save SSH/Telnet routes per device or choose a gateway in Quick Connect. |
 | **Hosts and NetBox** | Search local devices and an offline NetBox cache, filter and group inventory, customize role colors and save your table layout. |
-| **Accounts** | Reuse saved username/password accounts and integration tokens from an encrypted local Vault. |
+| **Accounts** | Reuse password or SSH-identity accounts; keep secret material in encrypted Vault and non-secret definitions independently. |
+| **Forgot password** | Reset managed secrets after explicit confirmation while retaining available names, logins, links and configuration. |
 | **Snippets** | Organize commands in nested folders or sync multiple read-only Git libraries, with optional background refresh. |
 | **Factory — Pro** | Run reviewed SSH snippet jobs or local Ansible playbooks against selected devices; track progress, output and cancellation. |
 | **Terminal Logs** | Opt in to local session recording and read-only playback, with configurable retention. Recording starts **off**. |
@@ -51,7 +58,7 @@ code is not distributed here.
 ## Screenshots
 
 Screenshots use demonstration data with example hostnames and addresses. They
-show an earlier interface; some controls and layouts differ from version 0.6.4.
+show an earlier interface; some controls and layouts differ from version 0.6.7.
 
 **SSH terminal and live tabs**
 
@@ -81,9 +88,12 @@ show an earlier interface; some controls and layouts differ from version 0.6.4.
   supported older network equipment. Host-key verification is mandatory: first
   use asks for trust, and changed keys require review of both fingerprints and
   explicit acceptance before authentication.
-- Use password, keyboard-interactive, supported local identity-file or SSH-agent
-  authentication. Accounts stores saved passwords; saved private keys are not
-  included.
+- Use password, keyboard-interactive, saved SSH identities, supported local
+  identity-file or SSH-agent authentication. Import OpenSSH Ed25519/RSA/ECDSA
+  keys, including encrypted OpenSSH, or unencrypted PEM in **Accounts → SSH
+  identities**, then select an identity in an account. One identity can serve
+  multiple usernames. A rejected selected key never silently falls back to
+  another key, agent or password.
 - Mark an inventory host as an **SSH jump host / bastion** and assign it to
   other hosts, or choose a gateway in Quick Connect. A route uses one SSH gateway;
   the destination keeps its own SSH/Telnet protocol, port and account. Saved
@@ -103,11 +113,16 @@ show an earlier interface; some controls and layouts differ from version 0.6.4.
   its sessions; sessions in other windows continue.
 - Customize terminal palettes and highlighting for network addresses, URLs and
   hostnames. Add literal word, phrase and symbol rules with custom colors, case
-  sensitivity and priority; changes apply to open terminals and refresh while
-  scrolling through history.
+  sensitivity and priority. Choose **Match** for literal text or **Whole fragment**
+  to color the entire non-whitespace fragment containing the rule, including
+  punctuation and port names. Existing rules default to Match; phrases with
+  spaces use Match. Changes apply to open terminals and refresh while scrolling
+  through history. Unusually long fragments whose match lies outside the
+  bounded inspected context may remain unhighlighted in the visible area.
 - Set terminal text size from **8 to 32 px** in **Settings → Terminal**, with a
   preview and reset. Open terminals and Workspace panes update without reconnecting.
-  Terminal palettes are configured separately from the application's theme.
+  Keep independent palettes or enable **Follow application theme** and select
+  Light/Solarized Light and Dark/Solarized Dark profiles, including custom colors.
 - macOS uses rounded tabs with close buttons shown on hover or keyboard focus.
   Linux provides minimize, maximize/restore and close controls, plus mouse-wheel
   and horizontal trackpad scrolling for overflowing tab lists.
@@ -134,9 +149,36 @@ show an earlier interface; some controls and layouts differ from version 0.6.4.
 
 ### Encrypted Vault and command snippets
 
-- Store username/password accounts and integration tokens in a locally encrypted
-  Vault. Application lock and Vault have configurable inactivity timeouts.
+- Store account passwords, imported SSH private keys/passphrases and integration
+  tokens in a locally encrypted Vault. Non-secret account/identity definitions
+  are stored independently in a private local catalogue. Application lock and
+  Vault have configurable inactivity timeouts.
   Turning off the UI lock keeps Vault encrypted at rest.
+  The persistent header lock uses an open/closed icon for its current action;
+  it opens the existing unlock flow and offers Vault setup on a new installation.
+- Imported keys keep their original bytes and encryption inside Vault; the
+  original file is unchanged. Passphrases are requested when needed unless
+  explicitly saved. Shared identity replacement retains account references;
+  an identity cannot be deleted while an account still references it.
+- **Forgot password?** is available on the startup lock screen, in Unlock Vault
+  and in **Settings → Security**. Native verification uses macOS Touch ID/system
+  password, Windows Hello desktop interop on Windows 11+, or the current user's
+  Linux Polkit authentication. Only actual unavailability offers a separately
+  labelled option with two confirmations. Cancel, denial and errors do not
+  silently authorize reset. Termiverma does not collect an OS password, run as
+  root or install a privileged helper.
+- Reset deletes all Termiverma-managed passwords, integration tokens, imported
+  private keys and saved key passphrases. Available account/identity names,
+  usernames and links, inventory/groups, integration URLs/configuration, offline
+  caches, history, snippets, trusted host keys and preferences remain. Accounts
+  are marked as needing credentials; external key files and system Git credentials
+  are untouched. Active/queued Factory work and pending credential operations
+  stop; established interactive terminals stay open.
+- Unlock a legacy v1–v3 Vault once to migrate its encrypted definitions to v4.
+  Without that unlock, unknown account names/logins cannot be reconstructed;
+  the reset warning explains this limitation. Older applications cannot open
+  v4. Backups need both `credentials.vault` and `credential-catalog.sqlite` from
+  the Vault directory. Reset is irreversible and creates no automatic secret backup.
 - Create local snippets in nested folders or sync multiple public/private HTTPS
   Git repositories. Git credentials or a Vault-stored access token can be used.
   Repository directory structure and the offline cache are preserved. Removing
@@ -165,6 +207,8 @@ show an earlier interface; some controls and layouts differ from version 0.6.4.
   terminals available. Supported CLI profiles include Cisco IOS / IOS XE /
   NX-OS / ASA and MikroTik RouterOS. One inventory SSH bastion is supported for
   snippet jobs.
+- Snippet jobs support Vault SSH identities. Encrypted keys require a remembered
+  passphrase because background jobs do not open an interactive passphrase prompt.
 - Commands run in order with prompt-based completion. A command and its following
   blank rows are sent together as explicit Enter input before waiting for the
   next prompt. Ordinary CLI errors stop the target by default. Explicitly choose
@@ -183,6 +227,8 @@ show an earlier interface; some controls and layouts differ from version 0.6.4.
   **2.19**. Network CLI also supports one unencrypted identity file, but not
   agent-only authentication, encrypted-key passphrases, MFA or `enable`/`become`.
   Ansible routes through a bastion are not supported.
+  Imported Vault key accounts are currently rejected explicitly by Ansible;
+  its supported external unencrypted identity-file path remains separate.
 - For Cisco IOS playbooks, install **`ansible.netcommon`**, **`cisco.ios`** and
   **`ansible-pylibssh 1.4.x`** in the environment used by the selected Ansible
   executable. Termiverma does not install Ansible, collections or Python packages
@@ -217,7 +263,7 @@ for playbook code.
   already admitted jobs remain visible.
 - **Team** is planned: employee license management, shared inventory/snippets,
   connection audits and permission-controlled server-side execution. These
-  services and online activation are not part of version 0.6.4.
+  services and online activation are not part of version 0.6.7.
 
 ### Terminal Logs
 
@@ -283,6 +329,14 @@ package tools; they do not use the AppImage update path. Linux builds are
 prepared separately, and compatibility can vary with the distribution and
 desktop environment.
 
+For native **Forgot password** identity confirmation, `.deb`/`.rpm` packages
+include the dedicated noncached Polkit policy through normal package installation.
+AppImage does not install system rules automatically. Without an already
+registered official policy or an available desktop authentication agent, its
+reset screen offers the explicit double-confirmation alternative and explains
+that the OS did not verify identity. No root permission is needed to delete the
+user's Vault, and Termiverma does not launch a privileged helper.
+
 Git synchronization requires an installed `git` client. Direct Telnet requires
 a local `telnet` client available to the application; a Telnet route through a
 bastion needs that client on the gateway. Factory playbooks also require a
@@ -322,6 +376,10 @@ eligible packaged build and a published update for its platform. An update does
 not restart the application without your choice; restarting ends open sessions
 across all Termiverma windows and waits for Factory shutdown and cleanup.
 
+Version 0.6.6 and newer allow up to 30 minutes for a download. Earlier 0.6.4/0.6.5
+applications still use their five-minute limit until the binary is updated;
+download the installer manually if that limit prevents an in-app update.
+
 Release assets may include `.sig`, `latest.json` and `SHA256SUMS` alongside the
 installers. Signature and manifest files support the in-app updater; they are
 not applications to open. `SHA256SUMS` lets you compare downloaded files with the
@@ -330,7 +388,7 @@ update is installed.
 
 ## Scope and ownership
 
-Version **0.6.4** does not include serial/USB console access, SCP/SFTP transfers,
+Version **0.6.7** does not include serial/USB console access, SCP/SFTP transfers,
 configuration comparison, general data import/export, KeePassXC integration or
 server-side jobs. Encrypted terminal journals, terminal-log export and persistent
 Factory history remain planned. Factory's current local execution is available
@@ -341,7 +399,13 @@ compatibility with every physical device or collection version. Native GUI,
 distribution-specific Linux behavior and the reported macOS Dock duplication
 after an update still require platform-specific qualification. The new Linux
 header, GNOME/KDE shortcut behavior and affected Wayland AppImage startup remain
-native platform acceptance checks.
+native platform acceptance checks. Whole-fragment controls, themes and multiple
+windows, Linux storage ACLs, access from another user, packaged migration and
+slow-link updates also retain separate native acceptance checks. Real native
+OS-authentication success/cancel/denial and packaged Vault migration/reset require
+platform verification. Windows method-signature cross-compilation does not establish
+Windows runtime qualification. Native platform bindings were added for reset;
+outstanding findings from the separate dependency analysis remain separate work.
 
 Product information and contact: [zaverma.com](https://zaverma.com).
 
