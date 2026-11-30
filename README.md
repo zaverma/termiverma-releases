@@ -57,23 +57,24 @@ code is not distributed here.
 
 ## Screenshots
 
-Screenshots use demonstration data with example hostnames and addresses. They
-show an earlier interface; some controls and layouts differ from version 0.6.7.
+Screenshots from Termiverma **0.6.7** on macOS use a separate demonstration
+profile with fictional devices and login names. IP addresses come from ranges
+reserved for documentation.
 
-**SSH terminal and live tabs**
+![Hosts catalogue showing fictional device names, addresses, usernames and statuses](assets/screenshots/01-hosts.jpg)
 
-![SSH terminal with live session tabs and terminal output](assets/screenshots/02-terminal.jpg)
-
-| Hosts catalogue | Snippets library |
+| Quick Connect | Device settings |
 | --- | --- |
-| ![Hosts catalogue with demonstration devices and adjustable columns](assets/screenshots/01-hosts.jpg) | ![Command snippets organized in nested folders](assets/screenshots/03-snippets.jpg) |
-| **Session Logs** | **Custom highlighting** |
-| ![Recorded terminal sessions and connection results](assets/screenshots/04-logs.jpg) | ![Custom terminal text highlighting settings](assets/screenshots/05-highlighting.jpg) |
+| ![Quick Connect with a demonstration SSH address and username](assets/screenshots/04-quick-connect.jpg) | ![Cisco IOS device settings with the Inventory platform used by Ansible](assets/screenshots/02-device-platform.jpg) |
+| **Snippets library** | **Custom highlighting** |
+| ![Read-only diagnostic snippets organized in folders](assets/screenshots/03-snippets.jpg) | ![The dl-sw rule using Whole fragment highlighting](assets/screenshots/05-highlighting.jpg) |
 
 <details>
-<summary>Recorded terminal output</summary>
+<summary>Український інтерфейс</summary>
 
-![Read-only terminal history with demonstration device output](assets/screenshots/06-recorded-output.jpg)
+![Каталог демонстраційних пристроїв українською](assets/screenshots/01-hosts-uk.jpg)
+
+![Налаштування демонстраційного пристрою Cisco IOS українською](assets/screenshots/02-device-platform-uk.jpg)
 
 </details>
 
@@ -232,8 +233,9 @@ show an earlier interface; some controls and layouts differ from version 0.6.7.
 - For Cisco IOS playbooks, install **`ansible.netcommon`**, **`cisco.ios`** and
   **`ansible-pylibssh 1.4.x`** in the environment used by the selected Ansible
   executable. Termiverma does not install Ansible, collections or Python packages
-  automatically. See [Local Ansible setup (Russian)](ANSIBLE_SETUP.md) for
-  macOS/Linux installation, verification and a first Cisco playbook.
+  automatically. See local Ansible setup in [English](ANSIBLE_SETUP.md) or
+  [Ukrainian](ANSIBLE_SETUP.ua.md) for macOS/Linux installation, verification
+  and a first Cisco playbook.
 - View progress, connection results, readable device output and cancellation
   from Factory or its activity indicator. Jobs continue when you navigate to
   another page or close an individual window. Quitting the application ends
