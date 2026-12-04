@@ -12,7 +12,7 @@ bastion, keep an offline inventory and reuse command libraries. **Factory for
 Pro** runs snippets or local Ansible playbooks against selected devices, with a
 queue, per-device results and cancellation.
 
-**Source features covered: 0.6.7.** This source update does not publish installers.
+**Source features covered: 0.6.10.**
 Available installers and their release notes are listed on the
 [release page](https://github.com/zaverma/termiverma-releases/releases/latest).
 
@@ -20,24 +20,14 @@ This repository distributes application binaries, update metadata and release
 notes. Termiverma is proprietary commercial software by **zaverma**; its source
 code is not distributed here.
 
-## What's new in 0.6.7
+## What's new in 0.6.10
 
-- **Saved SSH identities:** import a private key into Vault and reuse it from
-  several accounts. Original key encryption is preserved; remembering its
-  passphrase is optional. Direct/bastion SSH and Snippet Factory are supported.
-- **Forgot password:** reset saved secrets from startup, Unlock Vault or Security
-  settings after native OS confirmation and a final warning. Non-secret account
-  definitions, links, inventory and configuration remain; passwords, tokens and
-  imported keys must be added again. External SSH key files are untouched.
-- **Vault v4:** secret material is encrypted separately from account/identity
-  definitions. Unlock an older Vault once to migrate those definitions. Unknown
-  definitions cannot be recovered if the old password is already lost. Older
-  applications cannot open v4; a consistent backup needs Vault and catalogue.
-- **Terminal themes:** choose light and dark terminal profiles that follow the
-  application's theme, or retain independent terminal colors.
-- **Workflow fixes:** fresh Enter confirms saved Telnet credentials through a
-  bastion; Linux can recreate a removed AppImage shortcut; Factory has a calmer
-  progress indicator and orange Running states.
+- **Quick Connect:** ⌘+click on macOS or Ctrl+click on Linux opens a new
+  connection form for a highlighted IP address in the terminal.
+- **Terminal selection:** scrolling past selected text keeps it available to
+  copy and removes the stray highlight from the top of the viewport.
+- **Updater:** earlier installations need one manual update to the new
+  signing key. Use the macOS DMG or Linux AppImage when available in Releases.
 
 ## At a glance
 
@@ -50,7 +40,7 @@ code is not distributed here.
 | **Accounts** | Reuse password or SSH-identity accounts; keep secret material in encrypted Vault and non-secret definitions independently. |
 | **Forgot password** | Reset managed secrets after explicit confirmation while retaining available names, logins, links and configuration. |
 | **Snippets** | Organize commands in nested folders or sync multiple read-only Git libraries, with optional background refresh. |
-| **Factory — Pro** | Run reviewed SSH snippet jobs or local Ansible playbooks against selected devices; track progress, output and cancellation. |
+| **Factory — Pro** | Run reviewed SSH snippet jobs or local Ansible playbooks, track progress and search saved device results. |
 | **Terminal Logs** | Opt in to local session recording and read-only playback, with configurable retention. Recording starts **off**. |
 | **Appearance** | Use English or Ukrainian, Light / Dark / System appearance, adjustable terminal text size, palettes and custom word highlighting. |
 | **Updates** | Check for signed in-app updates on supported macOS bundles and Linux AppImages. |
@@ -97,10 +87,10 @@ reserved for documentation.
   another key, agent or password.
 - Mark an inventory host as an **SSH jump host / bastion** and assign it to
   other hosts, or choose a gateway in Quick Connect. A route uses one SSH gateway;
-  the destination keeps its own SSH/Telnet protocol, port and account. Saved
-  Telnet credentials are supported through the bastion with explicit approval
-  before sending them. Direct Telnet sign-in remains manual; the Telnet leg
-  between the bastion and destination is not encrypted.
+  the destination keeps its own SSH/Telnet protocol, port and account.
+- Select a saved password account for direct or routed Telnet. The confirmation
+  names the destination and warns that the Telnet leg is unencrypted. Manual
+  sign-in is available for devices that use custom prompts.
 - Drag a tab onto another terminal's edge to create a Workspace. Hold the active
   tab over a different tab to reveal its terminal before dropping. Up to four
   panes support columns, rows and a **2×2** grid. Resize boundaries, detach a pane
@@ -141,10 +131,11 @@ reserved for documentation.
   preference and available Site Group / Region hierarchy. Keep the last complete
   cache available offline. Refreshes preserve local connection and account
   overrides and never write inventory changes back to NetBox.
-- Resume manual Sync after Vault unlock and retain selected role names. Optional
-  background refresh has a configurable timer, starts disabled, pauses while the
-  application or Vault is locked and preserves the cache if a refresh fails.
-- Choose a default SSH account, select an account per device or sign in manually.
+- See the saved role filter and use **Load roles** or **Refresh roles** to fetch
+  available roles. Saved role names are available offline. Resume manual Sync
+  after Vault unlock. Optional background refresh starts disabled, pauses while
+  the app or Vault is locked, and preserves the cache if a refresh fails.
+- Choose a default account, select an account per device or sign in manually.
 - Assign local display colors to device roles. Colors appear in role badges,
   groups and Device Inspector without changing the role name or NetBox data.
 
@@ -241,12 +232,12 @@ reserved for documentation.
   another page or close an individual window. Quitting the application ends
   execution; already accepted remote commands cannot be rolled back.
 
-Factory results and output are **temporary, size-limited and cleared on exit**.
-Any output truncation is marked in the interface. These results are separate
-from optional terminal Logs. Persistent Factory history,
-exports, scheduling and recovery after restart are not included. Local playbooks
-run with your user permissions; selecting Inventory targets is not a sandbox
-for playbook code.
+**Logs → Factory history** stores searchable summaries and device outcomes for
+up to 30 days, with limits of 100 runs and 100,000 device results. Clearing the
+completed jobs list leaves their history available. Live command output is kept
+in memory for the current app session, and truncation is marked in the interface.
+Exports and scheduling remain planned. Local playbooks run with your user
+permissions; selecting Inventory targets is not a sandbox for playbook code.
 
 ### Free, Pro and Team
 
@@ -254,7 +245,7 @@ for playbook code.
   ordinary snippets, Git/NetBox integration, highlighting and optional terminal
   Logs. Licensing adds no host or tab limits to these existing features.
 - **Pro** adds Factory execution. In **Settings → License**, export an activation
-  request, obtain a signed license from the author and import the `.lic` file.
+  request, send it to `termi@zaverma.com` and import the signed `.lic` file.
   Licenses are time-limited and bound to the installation; verification works
   offline. The license must include Factory access; an older Pro license may
   need to be reissued.
@@ -265,7 +256,7 @@ for playbook code.
   already admitted jobs remain visible.
 - **Team** is planned: employee license management, shared inventory/snippets,
   connection audits and permission-controlled server-side execution. These
-  services and online activation are not part of version 0.6.7.
+  services and online activation are not part of version 0.6.10.
 
 ### Terminal Logs
 
@@ -339,10 +330,10 @@ reset screen offers the explicit double-confirmation alternative and explains
 that the OS did not verify identity. No root permission is needed to delete the
 user's Vault, and Termiverma does not launch a privileged helper.
 
-Git synchronization requires an installed `git` client. Direct Telnet requires
-a local `telnet` client available to the application; a Telnet route through a
-bastion needs that client on the gateway. Factory playbooks also require a
-compatible local Ansible environment as described above.
+Git synchronization requires an installed `git` client. Manual direct Telnet
+uses a local `telnet` client. Telnet through a bastion uses the client on the
+gateway. Direct Telnet with saved credentials uses the built-in client. Factory
+playbooks require a compatible local Ansible environment as described above.
 
 ## Keyboard shortcuts
 
@@ -390,10 +381,10 @@ update is installed.
 
 ## Scope and ownership
 
-Version **0.6.7** does not include serial/USB console access, SCP/SFTP transfers,
+Version **0.6.10** does not include serial/USB console access, SCP/SFTP transfers,
 configuration comparison, general data import/export, KeePassXC integration or
-server-side jobs. Encrypted terminal journals, terminal-log export and persistent
-Factory history remain planned. Factory's current local execution is available
+server-side jobs. Encrypted terminal journals, terminal-log export and
+Factory history export remain planned. Factory's current local execution is available
 with Pro; it is distinct from these planned extensions.
 
 Network CLI checks use local synthetic SSH/Ansible fixtures; they do not establish
