@@ -12,7 +12,7 @@ bastion, keep an offline inventory and reuse command libraries. **Factory for
 Pro** runs snippets or local Ansible playbooks against selected devices, with a
 queue, per-device results and cancellation.
 
-**Source features covered: 0.6.10.**
+**Source features covered: 0.6.12.**
 Available installers and their release notes are listed on the
 [release page](https://github.com/zaverma/termiverma-releases/releases/latest).
 
@@ -20,14 +20,31 @@ This repository distributes application binaries, update metadata and release
 notes. Termiverma is proprietary commercial software by **zaverma**; its source
 code is not distributed here.
 
-## What's new in 0.6.10
+## What's new in 0.6.12
 
-- **Quick Connect:** ⌘+click on macOS or Ctrl+click on Linux opens a new
-  connection form for a highlighted IP address in the terminal.
-- **Terminal selection:** scrolling past selected text keeps it available to
-  copy and removes the stray highlight from the top of the viewport.
-- **Updater:** earlier installations need one manual update to the new
-  signing key. Use the macOS DMG or Linux AppImage when available in Releases.
+- **Factory logs:** readable Ansible device names, more useful personal-log empty
+  states and clear navigation between general and device output. Protected
+  `no_log` details remain hidden, and ordinary command output avoids duplicates.
+- **Factory preparation:** unlock Vault before reviewing or enqueueing jobs that
+  need saved credentials. A later Vault lock requires a fresh review. Duplicate
+  manual Refresh controls are removed; automatic updates continue.
+- **Snippet trust:** an off-by-default, reviewed per-job choice can save unknown
+  target SSH keys. Changed/revoked keys and trust-store failures remain blocking;
+  bastions require prior trust and Ansible does not receive this choice.
+- **Network CLI:** Compatible now offers group1-SHA1 after modern KEX and
+  group14-SHA1. Strict excludes the legacy additions; host-key verification and
+  explicit failure for unsupported libssh profiles remain required.
+- **macOS interface:** consistent control/dialog/menu rounding and a shared
+  New window / Lock capsule. This stage changes shapes only; glass effects
+  remain planned. Vault lock reasons move to an icon tooltip available by hover
+  or keyboard focus. Unexpected Vault locking remains under investigation.
+
+Shared Factory and Vault changes cover macOS and Linux. Linux retains its
+existing shapes and toolbar placement; its Local GLib/GIO/AppImage investigation
+is still planned. Installers are built separately for each platform and are
+available only when listed in Releases. Source validation and visual snapshots
+do not replace native/device acceptance. Minicom losing output after a
+terminal/Snippets resize remains deferred.
 
 ## At a glance
 
@@ -42,6 +59,7 @@ code is not distributed here.
 | **Snippets** | Organize commands in nested folders or sync multiple read-only Git libraries, with optional background refresh. |
 | **Factory — Pro** | Run reviewed SSH snippet jobs or local Ansible playbooks, track progress and search saved device results. |
 | **Terminal Logs** | Opt in to local session recording and read-only playback, with configurable retention. Recording starts **off**. |
+| **Application logs** | Enable optional Debug Mode for bounded local diagnostics and lock reasons, separate from terminal output. |
 | **Appearance** | Use English or Ukrainian, Light / Dark / System appearance, adjustable terminal text size, palettes and custom word highlighting. |
 | **Updates** | Check for signed in-app updates on supported macOS bundles and Linux AppImages. |
 
@@ -114,15 +132,25 @@ reserved for documentation.
   preview and reset. Open terminals and Workspace panes update without reconnecting.
   Keep independent palettes or enable **Follow application theme** and select
   Light/Solarized Light and Dark/Solarized Dark profiles, including custom colors.
-- macOS uses rounded tabs with close buttons shown on hover or keyboard focus.
-  Linux provides minimize, maximize/restore and close controls, plus mouse-wheel
-  and horizontal trackpad scrolling for overflowing tab lists.
+- Tab indicators show **green** for a ready terminal, **orange** for connection,
+  required action or an ended session offering Reconnect/Restart, and **red** for
+  a connection failure. Tooltip text explains the state. Workspace status gives
+  errors priority, then waiting panes, and turns green when all panes are ready.
+- macOS uses rounded tabs with small close buttons shown on hover or keyboard
+  focus and a neutral circular background under the close pointer. Inactive tab
+  hover changes the background without adding an outline. Controls, dialogs and
+  menus have consistent rounding; New window and Lock share a compact capsule.
+  Glass/transparency effects remain planned. Linux provides
+  minimize, maximize/restore and close controls, plus mouse-wheel and horizontal
+  trackpad scrolling for overflowing tab lists.
 - Choose the preferred browser for NetBox pages and external links in Settings.
   Connection errors can be expanded and copied for troubleshooting.
 
 ### Hosts and read-only NetBox inventory
 
 - Search, filter, group and sort devices; inspect their details in a side panel.
+  Resize the Inspector from the transparent gap beside the table, or focus its
+  separator and use the arrow keys.
   Expand filters and grouping from **Filters**, choose visible **Columns** and
   switch between Compact / Comfortable density. Column order, manually resized
   widths and density are remembered. Automatic columns fit displayed content
@@ -148,6 +176,8 @@ reserved for documentation.
   Turning off the UI lock keeps Vault encrypted at rest.
   The persistent header lock uses an open/closed icon for its current action;
   it opens the existing unlock flow and offers Vault setup on a new installation.
+  Unlock screens expose the most recent lock reason/time through the lock icon's
+  hover or keyboard-focus tooltip.
 - Imported keys keep their original bytes and encryption inside Vault; the
   original file is unchanged. Passphrases are requested when needed unless
   explicitly saved. Shared identity replacement retains account references;
@@ -179,6 +209,8 @@ reserved for documentation.
   Integrations → Git Sync**. It starts disabled, pauses while the application is
   locked and waits for Vault unlock when a saved repository token is needed.
 - Run a command explicitly from the library or the resizable Snippets panel.
+  Library **Run in terminal / Copy** actions sit above the command preview and
+  scroll normally with it, without covering commands.
   **Protected** snippets require confirmation of the target and final command
   before each run. Syncing or selecting a snippet does not execute it. Git sync
   is read-only; publishing snippets from the app is outside its scope.
@@ -190,8 +222,16 @@ reserved for documentation.
   confirming the run. Factory requires a valid Pro license with **Factory** access.
   Compact selection/resource cards open full selection and read-only previews;
   execution uses a device-status workspace with a separate Live log.
-- First connect to each target interactively to review and trust its SSH host
-  key. Factory stops on unknown or changed keys instead of accepting them silently.
+  When saved target/bastion credentials are needed, unlock Vault before native
+  preparation and enqueue. Locking after review requires a fresh review and
+  confirmation; cancelling unlock does not create a job.
+- By default, first connect to each target interactively to review and trust its
+  SSH host key. Snippet jobs offer **Trust unknown SSH host keys**, off by default
+  and frozen into each job's review. It may atomically save only an unknown target
+  key from the live handshake before requesting credentials. Changed/revoked
+  keys and trust-store failures remain blocking. Bastions require prior trust;
+  Ansible does not support this choice. A saved first key remains trusted after
+  a later authentication failure or cancellation.
 - Jobs use an application-wide FIFO queue, with one active job at a time.
   Configure concurrent devices and Ansible forks from **1 to 20** (default **5**),
   connection/command timeouts and the Ansible job timeout in Settings.
@@ -221,6 +261,12 @@ reserved for documentation.
   Ansible routes through a bastion are not supported.
   Imported Vault key accounts are currently rejected explicitly by Ansible;
   its supported external unencrypted identity-file path remains separate.
+- Factory Network CLI follows the application's SSH policy. **Compatible**
+  prefers modern algorithms, followed by group14-SHA1 then group1-SHA1, with
+  `ssh-rsa` and HMAC-SHA1 for supported older devices. **Strict** excludes these
+  legacy additions. Both profiles exclude CBC, MD5 and 3DES; verification of the
+  device key remains required. Unsupported libssh profiles fail explicitly
+  without a weaker retry or alternate authentication/plugin fallback.
 - For Cisco IOS playbooks, install **`ansible.netcommon`**, **`cisco.ios`** and
   **`ansible-pylibssh 1.4.x`** in the environment used by the selected Ansible
   executable. Termiverma does not install Ansible, collections or Python packages
@@ -228,9 +274,16 @@ reserved for documentation.
   [Ukrainian](ANSIBLE_SETUP.ua.md) for macOS/Linux installation, verification
   and a first Cisco playbook.
 - View progress, connection results, readable device output and cancellation
-  from Factory or its activity indicator. Jobs continue when you navigate to
+  from Factory or its activity indicator. Ansible output uses readable names and
+  addresses from the reviewed job; unknown/controller output stays general.
+  **View log** and **Show all devices** clear device/status filters and open the
+  general log; selecting a device opens its personal log with a visible scope.
+  Empty personal logs explain the device's state, suppressed or omitted output.
+  `no_log` task details remain protected. Jobs continue when you navigate to
   another page or close an individual window. Quitting the application ends
-  execution; already accepted remote commands cannot be rolled back.
+  execution; already accepted remote commands cannot be rolled back. Hide all
+  job notifications to remove the header indicator; a new visible job restores
+  it. Hiding a notification does not cancel its job.
 
 **Logs → Factory history** stores searchable summaries and device outcomes for
 up to 30 days, with limits of 100 runs and 100,000 device results. Clearing the
@@ -256,7 +309,7 @@ permissions; selecting Inventory targets is not a sandbox for playbook code.
   already admitted jobs remain visible.
 - **Team** is planned: employee license management, shared inventory/snippets,
   connection audits and permission-controlled server-side execution. These
-  services and online activation are not part of version 0.6.10.
+  services and online activation are not part of version 0.6.12.
 
 ### Terminal Logs
 
@@ -278,6 +331,22 @@ permissions; selecting Inventory targets is not a sandbox for playbook code.
   printed by a device. Hidden password input, credential-provider secrets and
   application authentication challenges are not recorded. Journals are not
   uploaded to Git or NetBox.
+
+### Application logs and Debug Mode
+
+Debug Mode starts **off**. Enable it in **Settings → Logs**, choose retention
+from **1 to 30 days** (default **7**) and save. **Logs → Application logs** then
+shows bounded diagnostic events, with page copying as JSON and confirmed
+clearing. Turning Debug Mode off stops collection and hides the application-log
+tab; retained events still follow the selected retention.
+
+These local, unencrypted diagnostics use fixed event/reason codes and exclude
+credentials, device names/addresses, commands and terminal input/output. They
+are separate from terminal recording and Factory execution results and are not
+uploaded as telemetry. Hover or focus the lock icon on Vault unlock/application
+lock screens to inspect the most recent protective lock reason and time. This
+helps investigate unexpected locking with both timers set to zero; its underlying
+cause is not yet declared resolved. Enable diagnostics before trying to reproduce it.
 
 ## Installation
 
@@ -369,6 +438,11 @@ eligible packaged build and a published update for its platform. An update does
 not restart the application without your choice; restarting ends open sessions
 across all Termiverma windows and waits for Factory shutdown and cleanup.
 
+The updater signing key changed in **0.6.10**. Installations using the older
+key need a one-time manual replacement with an official macOS DMG or Linux
+AppImage. Quit Termiverma first and retain its application data. Version 0.6.12
+continues using the 0.6.10 key; it does not require another rotation.
+
 Version 0.6.6 and newer allow up to 30 minutes for a download. Earlier 0.6.4/0.6.5
 applications still use their five-minute limit until the binary is updated;
 download the installer manually if that limit prevents an in-app update.
@@ -381,11 +455,13 @@ update is installed.
 
 ## Scope and ownership
 
-Version **0.6.10** does not include serial/USB console access, SCP/SFTP transfers,
+Version **0.6.12** does not include serial/USB console access, SCP/SFTP transfers,
 configuration comparison, general data import/export, KeePassXC integration or
 server-side jobs. Encrypted terminal journals, terminal-log export and
 Factory history export remain planned. Factory's current local execution is available
 with Pro; it is distinct from these planned extensions.
+Glass/transparency effects and Linux Local GLib/GIO/AppImage fixes are also
+planned; version 0.6.12 does not claim to deliver them.
 
 Network CLI checks use local synthetic SSH/Ansible fixtures; they do not establish
 compatibility with every physical device or collection version. Native GUI,
