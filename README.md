@@ -12,7 +12,7 @@ bastion, keep an offline inventory and reuse command libraries. **Factory for
 Pro** runs snippets or local Ansible playbooks against selected devices, with a
 queue, per-device results and cancellation.
 
-**Source features covered: 0.6.12.**
+This guide covers **Termiverma 0.6.15**.
 Available installers and their release notes are listed on the
 [release page](https://github.com/zaverma/termiverma-releases/releases/latest).
 
@@ -20,31 +20,20 @@ This repository distributes application binaries, update metadata and release
 notes. Termiverma is proprietary commercial software by **zaverma**; its source
 code is not distributed here.
 
-## What's new in 0.6.12
+## What's new in 0.6.15
 
-- **Factory logs:** readable Ansible device names, more useful personal-log empty
-  states and clear navigation between general and device output. Protected
-  `no_log` details remain hidden, and ordinary command output avoids duplicates.
-- **Factory preparation:** unlock Vault before reviewing or enqueueing jobs that
-  need saved credentials. A later Vault lock requires a fresh review. Duplicate
-  manual Refresh controls are removed; automatic updates continue.
-- **Snippet trust:** an off-by-default, reviewed per-job choice can save unknown
-  target SSH keys. Changed/revoked keys and trust-store failures remain blocking;
-  bastions require prior trust and Ansible does not receive this choice.
-- **Network CLI:** Compatible now offers group1-SHA1 after modern KEX and
-  group14-SHA1. Strict excludes the legacy additions; host-key verification and
-  explicit failure for unsupported libssh profiles remain required.
-- **macOS interface:** consistent control/dialog/menu rounding and a shared
-  New window / Lock capsule. This stage changes shapes only; glass effects
-  remain planned. Vault lock reasons move to an icon tooltip available by hover
-  or keyboard focus. Unexpected Vault locking remains under investigation.
-
-Shared Factory and Vault changes cover macOS and Linux. Linux retains its
-existing shapes and toolbar placement; its Local GLib/GIO/AppImage investigation
-is still planned. Installers are built separately for each platform and are
-available only when listed in Releases. Source validation and visual snapshots
-do not replace native/device acceptance. Minicom losing output after a
-terminal/Snippets resize remains deferred.
+- Drag tabs to reorder them. Neighboring tabs move aside, and the tab strip
+  scrolls near its edges. Press Escape to cancel. Hold Shift while dragging a
+  terminal tab to split a Workspace or move it to another window.
+- Terminal Logs refresh across open windows after deletion. Retention changes
+  and cleanup are applied together.
+- Native SSH checks encryption and integrity choices before authentication,
+  including on bastion connections. Factory's Ansible `network_cli` adapter
+  also uses a narrower set of options.
+- In-app update downloads can be cancelled. On macOS, Restart now waits for
+  the old process to exit before reopening the installed application bundle.
+- When a release includes a Linux `amd64` DEB, install and update it through
+  APT. In-app updates remain available for supported macOS and AppImage builds.
 
 ## At a glance
 
@@ -109,8 +98,8 @@ reserved for documentation.
 - Select a saved password account for direct or routed Telnet. The confirmation
   names the destination and warns that the Telnet leg is unencrypted. Manual
   sign-in is available for devices that use custom prompts.
-- Drag a tab onto another terminal's edge to create a Workspace. Hold the active
-  tab over a different tab to reveal its terminal before dropping. Up to four
+- Hold Shift and drag a tab onto another terminal's edge to create a Workspace.
+  Hover over a different tab during the drag to reveal its terminal. Up to four
   panes support columns, rows and a **2×2** grid. Resize boundaries, detach a pane
   into an ordinary tab or move individual terminals between application windows
   while retaining the live connection and output.
@@ -132,6 +121,8 @@ reserved for documentation.
   preview and reset. Open terminals and Workspace panes update without reconnecting.
   Keep independent palettes or enable **Follow application theme** and select
   Light/Solarized Light and Dark/Solarized Dark profiles, including custom colors.
+- Set typography per display in **Settings → Appearance**. Choose Standard,
+  Enhanced for larger text, or Automatic to use the display scale as a hint.
 - Tab indicators show **green** for a ready terminal, **orange** for connection,
   required action or an ended session offering Reconnect/Restart, and **red** for
   a connection failure. Tooltip text explains the state. Workspace status gives
@@ -226,14 +217,14 @@ reserved for documentation.
   preparation and enqueue. Locking after review requires a fresh review and
   confirmation; cancelling unlock does not create a job.
 - By default, first connect to each target interactively to review and trust its
-  SSH host key. Snippet jobs offer **Trust unknown SSH host keys**, off by default
-  and frozen into each job's review. It may atomically save only an unknown target
-  key from the live handshake before requesting credentials. Changed/revoked
-  keys and trust-store failures remain blocking. Bastions require prior trust;
-  Ansible does not support this choice. A saved first key remains trusted after
-  a later authentication failure or cancellation.
+  SSH host key. Snippet and Ansible jobs each offer a **Trust unknown SSH host
+  keys** option, off by default and confirmed per job. It can save an unknown
+  target key from the live handshake before authentication. Changed or revoked
+  keys and trust-store failures still block the target. Snippet bastions require
+  prior trust. A saved first key stays trusted if authentication later fails or
+  the job is cancelled.
 - Jobs use an application-wide FIFO queue, with one active job at a time.
-  Configure concurrent devices and Ansible forks from **1 to 20** (default **5**),
+  Configure concurrent devices and Ansible forks from **1 to 100** (default **5**),
   connection/command timeouts and the Ansible job timeout in Settings.
 - Snippet jobs create **independent SSH connections**, leaving your interactive
   terminals available. Supported CLI profiles include Cisco IOS / IOS XE /
@@ -261,12 +252,11 @@ reserved for documentation.
   Ansible routes through a bastion are not supported.
   Imported Vault key accounts are currently rejected explicitly by Ansible;
   its supported external unencrypted identity-file path remains separate.
-- Factory Network CLI follows the application's SSH policy. **Compatible**
-  prefers modern algorithms, followed by group14-SHA1 then group1-SHA1, with
-  `ssh-rsa` and HMAC-SHA1 for supported older devices. **Strict** excludes these
-  legacy additions. Both profiles exclude CBC, MD5 and 3DES; verification of the
-  device key remains required. Unsupported libssh profiles fail explicitly
-  without a weaker retry or alternate authentication/plugin fallback.
+- Factory Network CLI uses AES-GCM and AES-CTR in both profiles, with
+  full-length SHA-2 HMACs for AES-CTR. **Compatible** also supports group14-SHA1,
+  group1-SHA1, `ssh-rsa`, HMAC-SHA1 and AES-CBC for selected older devices.
+  Both profiles require device key verification and report an error if libssh
+  cannot apply the selected profile.
 - For Cisco IOS playbooks, install **`ansible.netcommon`**, **`cisco.ios`** and
   **`ansible-pylibssh 1.4.x`** in the environment used by the selected Ansible
   executable. Termiverma does not install Ansible, collections or Python packages
@@ -278,6 +268,8 @@ reserved for documentation.
   addresses from the reviewed job; unknown/controller output stays general.
   **View log** and **Show all devices** clear device/status filters and open the
   general log; selecting a device opens its personal log with a visible scope.
+  Return to Factory in the same window to resume the selected job and filter.
+  When Auto-scroll is off, the log resumes at the previous reading position.
   Empty personal logs explain the device's state, suppressed or omitted output.
   `no_log` task details remain protected. Jobs continue when you navigate to
   another page or close an individual window. Quitting the application ends
@@ -309,7 +301,7 @@ permissions; selecting Inventory targets is not a sandbox for playbook code.
   already admitted jobs remain visible.
 - **Team** is planned: employee license management, shared inventory/snippets,
   connection audits and permission-controlled server-side execution. These
-  services and online activation are not part of version 0.6.12.
+  services and online activation remain planned.
 
 ### Terminal Logs
 
@@ -360,13 +352,9 @@ promise that it is available in every release.
 1. Download the `.dmg`, open it and drag **Termiverma.app** into **Applications**.
 2. Eject the disk image and launch Termiverma from Applications.
 
-The current macOS distribution targets Apple Silicon. It uses ad-hoc application
-signing and is not Apple-notarized; macOS may restrict the first launch. If you
-choose to allow it, use the per-application approval in **System Settings →
-Privacy & Security** after the blocked launch. Availability of that approval can
-depend on the Mac's security policy. The updater's signature is separate from
-Apple Developer ID signing and notarization. See
-[Apple's guidance on opening downloaded apps](https://support.apple.com/en-us/102445).
+The macOS distribution targets Apple Silicon. First-launch checks depend on the
+package and your Mac's security policy. The updater verifies its own signature
+before installing an update.
 
 ### Linux — AppImage
 
@@ -385,19 +373,29 @@ the app-managed shortcut. If you move the AppImage, update its shortcut there.
 Existing package/custom launchers are preserved. Once created, pin Termiverma
 using your desktop environment's normal dock/favorites action.
 
-In-app Linux installation of updates applies to **AppImage**. If a release also
-provides `.deb` or `.rpm` packages, install and update those using the relevant
-package tools; they do not use the AppImage update path. Linux builds are
-prepared separately, and compatibility can vary with the distribution and
-desktop environment.
+AppImage supports signed in-app updates. Linux compatibility can vary with
+the distribution and desktop environment.
+
+### Linux — DEB (amd64)
+
+If the release includes the `amd64` DEB, download it, quit Termiverma and
+install it with APT from the directory where you saved it. Use the downloaded
+filename in the command. For example:
+
+```sh
+sudo apt install ./Termiverma_0.6.15_amd64.deb
+```
+
+Use the same procedure to install a newer DEB over your current version.
+Native in-app DEB updates are still undergoing Linux acceptance testing.
 
 For native **Forgot password** identity confirmation, `.deb`/`.rpm` packages
 include the dedicated noncached Polkit policy through normal package installation.
 AppImage does not install system rules automatically. Without an already
 registered official policy or an available desktop authentication agent, its
 reset screen offers the explicit double-confirmation alternative and explains
-that the OS did not verify identity. No root permission is needed to delete the
-user's Vault, and Termiverma does not launch a privileged helper.
+that the OS did not verify identity. Vault reset runs with the privileges of the
+signed-in user.
 
 Git synchronization requires an installed `git` client. Manual direct Telnet
 uses a local `telnet` client. Telnet through a bastion uses the client on the
@@ -440,8 +438,8 @@ across all Termiverma windows and waits for Factory shutdown and cleanup.
 
 The updater signing key changed in **0.6.10**. Installations using the older
 key need a one-time manual replacement with an official macOS DMG or Linux
-AppImage. Quit Termiverma first and retain its application data. Version 0.6.12
-continues using the 0.6.10 key; it does not require another rotation.
+AppImage. Quit Termiverma first and retain its application data. Version 0.6.15
+uses the updater key introduced in 0.6.10.
 
 Version 0.6.6 and newer allow up to 30 minutes for a download. Earlier 0.6.4/0.6.5
 applications still use their five-minute limit until the binary is updated;
@@ -455,13 +453,9 @@ update is installed.
 
 ## Scope and ownership
 
-Version **0.6.12** does not include serial/USB console access, SCP/SFTP transfers,
-configuration comparison, general data import/export, KeePassXC integration or
-server-side jobs. Encrypted terminal journals, terminal-log export and
-Factory history export remain planned. Factory's current local execution is available
-with Pro; it is distinct from these planned extensions.
-Glass/transparency effects and Linux Local GLib/GIO/AppImage fixes are also
-planned; version 0.6.12 does not claim to deliver them.
+Serial/USB console access, SCP/SFTP transfers, configuration comparison, general
+data import/export, KeePassXC integration, server-side jobs and log export remain
+planned. Factory runs local jobs with Pro.
 
 Network CLI checks use local synthetic SSH/Ansible fixtures; they do not establish
 compatibility with every physical device or collection version. Native GUI,
