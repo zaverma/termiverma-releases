@@ -12,7 +12,7 @@ bastion, keep an offline inventory and reuse command libraries. **Factory for
 Pro** runs snippets or local Ansible playbooks against selected devices, with a
 queue, per-device results and cancellation.
 
-This guide covers **Termiverma 0.6.15**.
+This guide covers **Termiverma 0.6.16**.
 Available installers and their release notes are listed on the
 [release page](https://github.com/zaverma/termiverma-releases/releases/latest).
 
@@ -20,20 +20,18 @@ This repository distributes application binaries, update metadata and release
 notes. Termiverma is proprietary commercial software by **zaverma**; its source
 code is not distributed here.
 
-## What's new in 0.6.15
+## What's new in 0.6.16
 
-- Drag tabs to reorder them. Neighboring tabs move aside, and the tab strip
-  scrolls near its edges. Press Escape to cancel. Hold Shift while dragging a
-  terminal tab to split a Workspace or move it to another window.
-- Terminal Logs refresh across open windows after deletion. Retention changes
-  and cleanup are applied together.
-- Native SSH checks encryption and integrity choices before authentication,
-  including on bastion connections. Factory's Ansible `network_cli` adapter
-  also uses a narrower set of options.
-- In-app update downloads can be cancelled. On macOS, Restart now waits for
-  the old process to exit before reopening the installed application bundle.
-- When a release includes a Linux `amd64` DEB, install and update it through
-  APT. In-app updates remain available for supported macOS and AppImage builds.
+- Drag a terminal tab directly onto a terminal edge to create or extend a
+  Workspace. To move a tab between windows, start dragging with Command on macOS
+  or Ctrl on Linux.
+- Terminal Logs encrypt output and connection details locally with a Vault key.
+  Existing recordings migrate after unlock. **Export text** saves an
+  unencrypted transcript after confirmation.
+- Factory retains more Ansible failure details when output reaches its limits.
+  Open a device's journal from Factory History while the output remains in memory.
+- Updated the bundled SQLite to 3.55.0. Git snippet sync preserves the last
+  successful cache when download or checkout limits are reached.
 
 ## At a glance
 
@@ -47,7 +45,7 @@ code is not distributed here.
 | **Forgot password** | Reset managed secrets after explicit confirmation while retaining available names, logins, links and configuration. |
 | **Snippets** | Organize commands in nested folders or sync multiple read-only Git libraries, with optional background refresh. |
 | **Factory — Pro** | Run reviewed SSH snippet jobs or local Ansible playbooks, track progress and search saved device results. |
-| **Terminal Logs** | Opt in to local session recording and read-only playback, with configurable retention. Recording starts **off**. |
+| **Terminal Logs** | Opt in to encrypted session recordings, read-only playback and explicit text export, with configurable retention. Recording starts **off**. |
 | **Application logs** | Enable optional Debug Mode for bounded local diagnostics and lock reasons, separate from terminal output. |
 | **Appearance** | Use English or Ukrainian, Light / Dark / System appearance, adjustable terminal text size, palettes and custom word highlighting. |
 | **Updates** | Check for signed in-app updates on supported macOS bundles and Linux AppImages. |
@@ -98,11 +96,12 @@ reserved for documentation.
 - Select a saved password account for direct or routed Telnet. The confirmation
   names the destination and warns that the Telnet leg is unencrypted. Manual
   sign-in is available for devices that use custom prompts.
-- Hold Shift and drag a tab onto another terminal's edge to create a Workspace.
+- Drag a tab onto another terminal's edge to create a Workspace.
   Hover over a different tab during the drag to reveal its terminal. Up to four
   panes support columns, rows and a **2×2** grid. Resize boundaries, detach a pane
   into an ordinary tab or move individual terminals between application windows
-  while retaining the live connection and output.
+  while retaining the live connection and output. To transfer a tab between
+  windows, hold Command on macOS or Ctrl on Linux when starting the drag.
 - Reorder or rename tabs, duplicate a connection from its context menu, choose
   remote-tab title formats, search output and reconnect ended sessions.
   Duplicate opens an independent session. Local terminals open a shell in your
@@ -312,17 +311,21 @@ permissions; selecting Inventory targets is not a sandbox for playbook code.
   with recorded ANSI colors and terminal size changes. Viewing a log does not
   reconnect or send commands to a device.
 - Recording is **off by default**. Enable **Settings → Logs → Record terminal
-  sessions**, choose retention from **1 to 365 days** (default **30**), then open a
-  new terminal. Disabling stops current recordings and keeps existing history
-  until expiry. Earlier sessions cannot be recovered retroactively.
+  sessions**, choose retention from **1 to 365 days** (default **30**), unlock
+  Vault and open a new terminal. Locking Vault or disabling recording ends
+  current recordings. Live terminal sessions continue.
 - Expired records are deleted automatically; individual deletion and Clear are
   available. Recording is limited to 16 MiB per session and marks incomplete
   records if the limit or recording backpressure is reached. The viewer also
   bounds its retained scrollback and labels any display limit.
-- Output is stored locally **without encryption** and may contain sensitive text
-  printed by a device. Hidden password input, credential-provider secrets and
-  application authentication challenges are not recorded. Journals are not
-  uploaded to Git or NetBox.
+- Output and connection details are encrypted locally with a key in Vault.
+  Existing recordings are encrypted after the first unlock. Changing the master
+  password keeps the key. Resetting Vault makes recordings encrypted with the
+  previous key unreadable.
+- Open a recording and select **Export text** to save an unencrypted UTF-8
+  transcript after confirmation. Output printed by a device can contain
+  sensitive data. Hidden password input, provider secrets and application
+  authentication challenges are excluded from recording.
 
 ### Application logs and Debug Mode
 
@@ -383,7 +386,7 @@ install it with APT from the directory where you saved it. Use the downloaded
 filename in the command. For example:
 
 ```sh
-sudo apt install ./Termiverma_0.6.15_amd64.deb
+sudo apt install ./Termiverma_0.6.16_amd64.deb
 ```
 
 Use the same procedure to install a newer DEB over your current version.
@@ -436,9 +439,13 @@ eligible packaged build and a published update for its platform. An update does
 not restart the application without your choice; restarting ends open sessions
 across all Termiverma windows and waits for Factory shutdown and cleanup.
 
+On macOS, in-app updates started from **0.6.15** wait for Termiverma to exit
+before reopening the installed bundle. The **0.6.14 → 0.6.15** transition
+still used the restart mechanism in 0.6.14.
+
 The updater signing key changed in **0.6.10**. Installations using the older
 key need a one-time manual replacement with an official macOS DMG or Linux
-AppImage. Quit Termiverma first and retain its application data. Version 0.6.15
+AppImage. Quit Termiverma first and retain its application data. Version 0.6.16
 uses the updater key introduced in 0.6.10.
 
 Version 0.6.6 and newer allow up to 30 minutes for a download. Earlier 0.6.4/0.6.5
