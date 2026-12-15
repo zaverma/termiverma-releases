@@ -12,7 +12,7 @@ bastion, keep an offline inventory and reuse command libraries. **Factory for
 Pro** runs snippets or local Ansible playbooks against selected devices, with a
 queue, per-device results and cancellation.
 
-This guide covers **Termiverma 0.6.16**.
+This guide covers **Termiverma 0.6.17**.
 Available installers and their release notes are listed on the
 [release page](https://github.com/zaverma/termiverma-releases/releases/latest).
 
@@ -20,18 +20,20 @@ This repository distributes application binaries, update metadata and release
 notes. Termiverma is proprietary commercial software by **zaverma**; its source
 code is not distributed here.
 
-## What's new in 0.6.16
+## What's new in 0.6.17
 
-- Drag a terminal tab directly onto a terminal edge to create or extend a
-  Workspace. To move a tab between windows, start dragging with Command on macOS
-  or Ctrl on Linux.
-- Terminal Logs encrypt output and connection details locally with a Vault key.
-  Existing recordings migrate after unlock. **Export text** saves an
-  unencrypted transcript after confirmation.
-- Factory retains more Ansible failure details when output reaches its limits.
-  Open a device's journal from Factory History while the output remains in memory.
-- Updated the bundled SQLite to 3.55.0. Git snippet sync preserves the last
-  successful cache when download or checkout limits are reached.
+- **Quick snippets.** Choose which commands appear when you right-click in
+  SSH, Telnet or Local. Selecting a command runs it immediately in that pane.
+  Protected commands still require confirmation.
+- **Stable terminal output.** Opening or resizing Snippets keeps the remote
+  terminal size unchanged, including when using tools such as Minicom.
+- **Platform filters.** Narrow the device list in Hosts and Factory by
+  platform, alongside your other inventory filters.
+- **Founder's Edition.** Import a lifetime Pro license in Settings and see
+  your Founding Member number.
+- **Updates.** Termiverma checks updates.termiverma.com first and can switch
+  to GitHub Releases if the primary source is unavailable. Linux users can
+  also install a standalone RPM with DNF.
 
 ## At a glance
 
@@ -43,7 +45,7 @@ code is not distributed here.
 | **Hosts and NetBox** | Search local devices and an offline NetBox cache, filter and group inventory, customize role colors and save your table layout. |
 | **Accounts** | Reuse password or SSH-identity accounts; keep secret material in encrypted Vault and non-secret definitions independently. |
 | **Forgot password** | Reset managed secrets after explicit confirmation while retaining available names, logins, links and configuration. |
-| **Snippets** | Organize commands in nested folders or sync multiple read-only Git libraries, with optional background refresh. |
+| **Snippets** | Organize local commands, sync read-only Git libraries and pin frequently used commands to the terminal context menu. |
 | **Factory — Pro** | Run reviewed SSH snippet jobs or local Ansible playbooks, track progress and search saved device results. |
 | **Terminal Logs** | Opt in to encrypted session recordings, read-only playback and explicit text export, with configurable retention. Recording starts **off**. |
 | **Application logs** | Enable optional Debug Mode for bounded local diagnostics and lock reasons, separate from terminal output. |
@@ -52,9 +54,8 @@ code is not distributed here.
 
 ## Screenshots
 
-Screenshots from Termiverma **0.6.7** on macOS use a separate demonstration
-profile with fictional devices and login names. IP addresses come from ranges
-reserved for documentation.
+These macOS screenshots use fictional devices and login names. IP addresses
+come from ranges reserved for documentation.
 
 ![Hosts catalogue showing fictional device names, addresses, usernames and statuses](assets/screenshots/01-hosts.jpg)
 
@@ -138,7 +139,8 @@ reserved for documentation.
 
 ### Hosts and read-only NetBox inventory
 
-- Search, filter, group and sort devices; inspect their details in a side panel.
+- Search, filter, group and sort devices. Select a row to inspect its details.
+  Choose **Filters → Platform** to narrow the results to a device platform.
   Resize the Inspector from the transparent gap beside the table, or focus its
   separator and use the arrow keys.
   Expand filters and grouping from **Filters**, choose visible **Columns** and
@@ -198,16 +200,24 @@ reserved for documentation.
 - Enable optional background Git refresh with a saved timer in **Settings →
   Integrations → Git Sync**. It starts disabled, pauses while the application is
   locked and waits for Vault unlock when a saved repository token is needed.
-- Run a command explicitly from the library or the resizable Snippets panel.
+- Run a command from the library or the resizable Snippets panel. In SSH and
+  Telnet the panel opens over the terminal. Closing it reveals the covered
+  output without changing the remote session's rows or columns.
   Library **Run in terminal / Copy** actions sit above the command preview and
   scroll normally with it, without covering commands.
   **Protected** snippets require confirmation of the target and final command
-  before each run. Syncing or selecting a snippet does not execute it. Git sync
-  is read-only; publishing snippets from the app is outside its scope.
+  before each run. Browsing the library and syncing Git leave commands unexecuted.
+- To pin a local or Git snippet, enable **Show in terminal context menu** in
+  its preview. SSH and Telnet are selected initially. Enable **Local terminal**
+  separately. These choices stay on this computer.
+  Right-click in a terminal and select a command to run it with Enter, just
+  like **Run**. Press Escape to dismiss the menu. Terminal programs that
+  capture mouse events keep control of the mouse.
 
 ### Factory — Pro automation
 
 - Select Inventory devices and an existing snippet or local YAML playbook.
+  Use the platform filter to select compatible devices for the job.
   Review the exact commands/resource, targets and execution settings before
   confirming the run. Factory requires a valid Pro license with **Factory** access.
   Compact selection/resource cards open full selection and read-only previews;
@@ -289,10 +299,14 @@ permissions; selecting Inventory targets is not a sandbox for playbook code.
   ordinary snippets, Git/NetBox integration, highlighting and optional terminal
   Logs. Licensing adds no host or tab limits to these existing features.
 - **Pro** adds Factory execution. In **Settings → License**, export an activation
-  request, send it to `termi@zaverma.com` and import the signed `.lic` file.
-  Licenses are time-limited and bound to the installation; verification works
-  offline. The license must include Factory access; an older Pro license may
-  need to be reissued.
+  request, send it to `support@termiverma.com` and import the signed `.lic` file.
+  Standard Pro licenses have an expiration date. Verification works offline
+  and the license is bound to the installation. Factory requires the
+  corresponding feature in the signed license.
+- **Founder's Edition** includes lifetime Pro access and future Pro updates.
+  Use the same offline activation process. **Settings → License** shows your
+  Founding Member number and lifetime status. Existing Pro licenses keep their
+  original expiration dates.
 - When Pro expires, existing Free features and user data remain available.
   Accepted jobs can finish; while the app is unlocked, you can still inspect
   their results and cancel ongoing jobs. New runs and queued-job dispatch need
@@ -386,11 +400,26 @@ install it with APT from the directory where you saved it. Use the downloaded
 filename in the command. For example:
 
 ```sh
-sudo apt install ./Termiverma_0.6.16_amd64.deb
+sudo apt install ./Termiverma_0.6.17_amd64.deb
 ```
 
 Use the same procedure to install a newer DEB over your current version.
 Native in-app DEB updates are still undergoing Linux acceptance testing.
+
+### Linux — RPM (x86_64)
+
+On Fedora, download the `x86_64` RPM from the release, quit Termiverma and run
+the following command from the download directory. Use the filename of your
+downloaded package.
+
+```sh
+sudo dnf install ./Termiverma-0.6.17-1.x86_64.rpm
+```
+
+To update your RPM installation, download the newer package and install it with
+the same command.
+
+### Linux package notes
 
 For native **Forgot password** identity confirmation, `.deb`/`.rpm` packages
 include the dedicated noncached Polkit policy through normal package installation.
@@ -445,12 +474,20 @@ still used the restart mechanism in 0.6.14.
 
 The updater signing key changed in **0.6.10**. Installations using the older
 key need a one-time manual replacement with an official macOS DMG or Linux
-AppImage. Quit Termiverma first and retain its application data. Version 0.6.16
+AppImage. Quit Termiverma first and retain its application data. Version 0.6.17
 uses the updater key introduced in 0.6.10.
 
-Version 0.6.6 and newer allow up to 30 minutes for a download. Earlier 0.6.4/0.6.5
-applications still use their five-minute limit until the binary is updated;
-download the installer manually if that limit prevents an in-app update.
+Starting with **0.6.17**, update checks use [updates.termiverma.com](https://updates.termiverma.com/latest.json)
+first, with GitHub Releases as a backup. Downloads have a 30-second inactivity
+timeout and can continue past 30 minutes while data keeps arriving. If the
+primary transfer fails, Termiverma can restart it from GitHub for the same
+version, platform, package format and signature. A failed signature check
+stops the update.
+
+When upgrading **to** 0.6.17, your installed version still handles the
+download. Versions 0.6.6 through 0.6.16 allow 30 minutes in total. Versions
+0.6.4 and 0.6.5 allow five minutes. If the timeout prevents the upgrade,
+download the installer manually.
 
 Release assets may include `.sig`, `latest.json` and `SHA256SUMS` alongside the
 installers. Signature and manifest files support the in-app updater; they are
@@ -461,21 +498,12 @@ update is installed.
 ## Scope and ownership
 
 Serial/USB console access, SCP/SFTP transfers, configuration comparison, general
-data import/export, KeePassXC integration, server-side jobs and log export remain
+data import/export, KeePassXC integration, server-side jobs and Factory result export remain
 planned. Factory runs local jobs with Pro.
 
-Network CLI checks use local synthetic SSH/Ansible fixtures; they do not establish
-compatibility with every physical device or collection version. Native GUI,
-distribution-specific Linux behavior and the reported macOS Dock duplication
-after an update still require platform-specific qualification. The new Linux
-header, GNOME/KDE shortcut behavior and affected Wayland AppImage startup remain
-native platform acceptance checks. Whole-fragment controls, themes and multiple
-windows, Linux storage ACLs, access from another user, packaged migration and
-slow-link updates also retain separate native acceptance checks. Real native
-OS-authentication success/cancel/denial and packaged Vault migration/reset require
-platform verification. Windows method-signature cross-compilation does not establish
-Windows runtime qualification. Native platform bindings were added for reset;
-outstanding findings from the separate dependency analysis remain separate work.
+Linux integration can vary by distribution and desktop environment. Test Factory
+jobs with a small group of lab devices before using a new device platform or
+Ansible collection version.
 
 Product information and contact: [zaverma.com](https://zaverma.com).
 
