@@ -12,7 +12,7 @@ bastion, keep an offline inventory and reuse command libraries. **Factory for
 Pro** runs snippets or local Ansible playbooks against selected devices, with a
 queue, per-device results and cancellation.
 
-This guide covers **Termiverma 0.6.17**.
+This guide covers **Termiverma 0.6.18 Direct** for macOS and Linux.
 Available installers and their release notes are listed on the
 [release page](https://github.com/zaverma/termiverma-releases/releases/latest).
 
@@ -20,20 +20,20 @@ This repository distributes application binaries, update metadata and release
 notes. Termiverma is proprietary commercial software by **zaverma**; its source
 code is not distributed here.
 
-## What's new in 0.6.17
+## What's new in 0.6.18
 
-- **Quick snippets.** Choose which commands appear when you right-click in
-  SSH, Telnet or Local. Selecting a command runs it immediately in that pane.
-  Protected commands still require confirmation.
-- **Stable terminal output.** Opening or resizing Snippets keeps the remote
-  terminal size unchanged, including when using tools such as Minicom.
-- **Platform filters.** Narrow the device list in Hosts and Factory by
-  platform, alongside your other inventory filters.
-- **Founder's Edition.** Import a lifetime Pro license in Settings and see
-  your Founding Member number.
-- **Updates.** Termiverma checks updates.termiverma.com first and can switch
-  to GitHub Releases if the primary source is unavailable. Linux users can
-  also install a standalone RPM with DNF.
+- **Bulk editing in Hosts.** Select devices across pages, review changes to
+  accounts, connection settings and tags, and undo the last batch. Hide or
+  restore imported tags locally while keeping NetBox unchanged.
+- **CSV inventory transfer.** Import local devices with a row-by-row preview,
+  update matching hosts by choice and export local hosts to a new file.
+- **Quick Connect links.** Open a prefilled SSH or Telnet tab from a browser
+  or another app. Review the destination and choose **Connect** when ready.
+- **Factory reports (Pro).** Export a saved job to CSV, HTML or JSON. Include
+  every device or just the devices matching a status such as Failed.
+- **Linux packages.** The Fedora RPM fixes executable permissions and the
+  application menu entry. AppImage, DEB and RPM use a rounded Termiverma icon
+  for windows and desktop launchers.
 
 ## At a glance
 
@@ -42,11 +42,11 @@ code is not distributed here.
 | **Terminals** | Connect over SSH or Telnet, open local shells, search output and manage separate Connections / Local tab groups. |
 | **Workspaces** | Combine up to four terminals in columns, rows or a 2×2 grid; resize, detach and move live sessions between windows. |
 | **SSH bastion** | Assign an inventory host as a gateway and save SSH/Telnet routes per device or choose a gateway in Quick Connect. |
-| **Hosts and NetBox** | Search local devices and an offline NetBox cache, filter and group inventory, customize role colors and save your table layout. |
+| **Hosts and NetBox** | Search and group devices, edit selections in bulk, transfer local hosts by CSV and browse an offline NetBox cache. |
 | **Accounts** | Reuse password or SSH-identity accounts; keep secret material in encrypted Vault and non-secret definitions independently. |
 | **Forgot password** | Reset managed secrets after explicit confirmation while retaining available names, logins, links and configuration. |
 | **Snippets** | Organize local commands, sync read-only Git libraries and pin frequently used commands to the terminal context menu. |
-| **Factory — Pro** | Run reviewed SSH snippet jobs or local Ansible playbooks, track progress and search saved device results. |
+| **Factory — Pro** | Run reviewed SSH snippet jobs or local Ansible playbooks, track progress, search past runs and export device results. |
 | **Terminal Logs** | Opt in to encrypted session recordings, read-only playback and explicit text export, with configurable retention. Recording starts **off**. |
 | **Application logs** | Enable optional Debug Mode for bounded local diagnostics and lock reasons, separate from terminal output. |
 | **Appearance** | Use English or Ukrainian, Light / Dark / System appearance, adjustable terminal text size, palettes and custom word highlighting. |
@@ -137,6 +137,19 @@ come from ranges reserved for documentation.
 - Choose the preferred browser for NetBox pages and external links in Settings.
   Connection errors can be expanded and copied for troubleshooting.
 
+#### Open Quick Connect from a link
+
+Use a link like `termiverma://connect?host=router.example.org&protocol=ssh&port=2222`
+in a runbook or inventory tool. Supply a hostname or IP address and a protocol
+(`ssh` or `telnet`). The optional port defaults to 22 for SSH and 23 for Telnet.
+Keep credentials and commands out of links.
+
+The link opens a new Quick Connect tab. If the app is locked, the request waits
+for you to unlock it. Review the destination and press **Connect**. The usual
+Vault, route and SSH host key checks apply. macOS, DEB and RPM packages register
+the link handler. For AppImage, create or update the launcher in **Settings →
+About → Application shortcut**.
+
 ### Hosts and read-only NetBox inventory
 
 - Search, filter, group and sort devices. Select a row to inspect its details.
@@ -159,6 +172,47 @@ come from ranges reserved for documentation.
 - Assign local display colors to device roles. Colors appear in role badges,
   groups and Device Inspector without changing the role name or NetBox data.
 
+#### Edit multiple devices
+
+Select rows individually, Shift-click a range or use the header checkbox for a
+page. You can extend the selection to all matches across pages. **Select entire
+inventory** also includes devices outside the current filter.
+
+Choose **Edit selected** and check only the fields you want to change. Accounts,
+protocols, ports, SSH bastions and local tags apply to both local and NetBox
+hosts. You can also hide and restore NetBox tags locally. These choices survive
+the next sync. Role, site, site group, region, platform and status are editable
+only for local devices.
+
+Choose **Review changes**, check the affected devices, then **Apply changes**.
+Open sessions keep their current settings. **Undo last bulk edit** is available
+until you quit or apply another batch. Undo stops if a newer change to an
+affected record would be lost.
+
+#### Transfer local hosts by CSV
+
+Open **Hosts → Import / export CSV**. Choose **Save CSV template…** for the
+supported columns or start with this example.
+
+```csv
+address,name,role,tags
+192.0.2.10,Lab router,Router,"lab,edge"
+switch.example.org,Access switch,Switch,lab
+```
+
+Use UTF-8, commas and an `address` column. Files can contain up to 30,000
+devices and be up to 8 MiB. Click **Choose CSV…** to preview rows. Confirm
+the account for new hosts. **Update matching local hosts** applies nonempty
+fields to a unique match by address, protocol and port. Termiverma skips
+conflicts and NetBox matches. Fix any errors before importing.
+
+Choose **Export local hosts…**, review the counts and select **Save CSV…**.
+The unencrypted file includes device names, addresses and inventory details.
+Keep it private. Export omits NetBox hosts, SSH bastions, hosts routed through
+bastions, account references, usernames, passwords, keys and tokens. Keep
+secrets out of inventory fields. Check the default account when importing the
+file on another computer.
+
 ### Encrypted Vault and command snippets
 
 - Store account passwords, imported SSH private keys/passphrases and integration
@@ -168,8 +222,7 @@ come from ranges reserved for documentation.
   Turning off the UI lock keeps Vault encrypted at rest.
   The persistent header lock uses an open/closed icon for its current action;
   it opens the existing unlock flow and offers Vault setup on a new installation.
-  Unlock screens expose the most recent lock reason/time through the lock icon's
-  hover or keyboard-focus tooltip.
+  To investigate unexpected locks, enable Debug Mode in **Settings → Logs**.
 - Imported keys keep their original bytes and encryption inside Vault; the
   original file is unchanged. Passphrases are requested when needed unless
   explicitly saved. Shared identity replacement retains account references;
@@ -290,8 +343,12 @@ come from ranges reserved for documentation.
 up to 30 days, with limits of 100 runs and 100,000 device results. Clearing the
 completed jobs list leaves their history available. Live command output is kept
 in memory for the current app session, and truncation is marked in the interface.
-Exports and scheduling remain planned. Local playbooks run with your user
-permissions; selecting Inventory targets is not a sandbox for playbook code.
+Open a saved job and choose **Export results** to save a CSV spreadsheet, an
+offline HTML report with color-coded statuses or a JSON file for automation.
+Select all devices or every match for the current status across all pages.
+Reports contain unencrypted device names, addresses and results. They exclude
+command output. Scheduling remains planned. Local playbooks run with your
+user permissions and can access resources beyond the selected Inventory targets.
 
 ### Free, Pro and Team
 
@@ -352,10 +409,9 @@ tab; retained events still follow the selected retention.
 These local, unencrypted diagnostics use fixed event/reason codes and exclude
 credentials, device names/addresses, commands and terminal input/output. They
 are separate from terminal recording and Factory execution results and are not
-uploaded as telemetry. Hover or focus the lock icon on Vault unlock/application
-lock screens to inspect the most recent protective lock reason and time. This
-helps investigate unexpected locking with both timers set to zero; its underlying
-cause is not yet declared resolved. Enable diagnostics before trying to reproduce it.
+uploaded as telemetry. If Vault locks unexpectedly while diagnostics are
+enabled, open **Logs → Application logs** and look for `vault_locked` to see
+the time, reason and operation that triggered the lock.
 
 ## Installation
 
@@ -400,7 +456,7 @@ install it with APT from the directory where you saved it. Use the downloaded
 filename in the command. For example:
 
 ```sh
-sudo apt install ./Termiverma_0.6.17_amd64.deb
+sudo apt install ./Termiverma_0.6.18_amd64.deb
 ```
 
 Use the same procedure to install a newer DEB over your current version.
@@ -413,7 +469,7 @@ the following command from the download directory. Use the filename of your
 downloaded package.
 
 ```sh
-sudo dnf install ./Termiverma-0.6.17-1.x86_64.rpm
+sudo dnf install ./Termiverma-0.6.18-1.x86_64.rpm
 ```
 
 To update your RPM installation, download the newer package and install it with
@@ -474,7 +530,7 @@ still used the restart mechanism in 0.6.14.
 
 The updater signing key changed in **0.6.10**. Installations using the older
 key need a one-time manual replacement with an official macOS DMG or Linux
-AppImage. Quit Termiverma first and retain its application data. Version 0.6.17
+AppImage. Quit Termiverma first and retain its application data. Version 0.6.18
 uses the updater key introduced in 0.6.10.
 
 Starting with **0.6.17**, update checks use [updates.termiverma.com](https://updates.termiverma.com/latest.json)
@@ -484,7 +540,7 @@ primary transfer fails, Termiverma can restart it from GitHub for the same
 version, platform, package format and signature. A failed signature check
 stops the update.
 
-When upgrading **to** 0.6.17, your installed version still handles the
+When upgrading **to** 0.6.18, your installed version still handles the
 download. Versions 0.6.6 through 0.6.16 allow 30 minutes in total. Versions
 0.6.4 and 0.6.5 allow five minutes. If the timeout prevents the upgrade,
 download the installer manually.
@@ -497,8 +553,8 @@ update is installed.
 
 ## Scope and ownership
 
-Serial/USB console access, SCP/SFTP transfers, configuration comparison, general
-data import/export, KeePassXC integration, server-side jobs and Factory result export remain
+Serial/USB console access, SCP/SFTP transfers, configuration comparison, full
+application data transfer, KeePassXC integration and server-side jobs remain
 planned. Factory runs local jobs with Pro.
 
 Linux integration can vary by distribution and desktop environment. Test Factory
