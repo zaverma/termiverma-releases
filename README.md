@@ -57,20 +57,20 @@ code is not distributed here.
 These macOS screenshots use fictional devices and login names. IP addresses
 come from ranges reserved for documentation.
 
-![Hosts catalogue showing fictional device names, addresses, usernames and statuses](assets/screenshots/01-hosts.jpg)
+![Hosts catalogue showing fictional device names, addresses, usernames and statuses](assets/screenshots/01-hosts.png)
 
 | Quick Connect | Device settings |
 | --- | --- |
-| ![Quick Connect with a demonstration SSH address and username](assets/screenshots/04-quick-connect.jpg) | ![Cisco IOS device settings with the Inventory platform used by Ansible](assets/screenshots/02-device-platform.jpg) |
+| ![Quick Connect with a demonstration SSH address and username](assets/screenshots/04-quick-connect.png) | ![Cisco IOS device settings with the Inventory platform used by Ansible](assets/screenshots/02-device-platform.png) |
 | **Snippets library** | **Custom highlighting** |
-| ![Read-only diagnostic snippets organized in folders](assets/screenshots/03-snippets.jpg) | ![The dl-sw rule using Whole fragment highlighting](assets/screenshots/05-highlighting.jpg) |
+| ![Read-only diagnostic snippets organized in folders](assets/screenshots/03-snippets.png) | ![The dl-sw rule using Whole fragment highlighting](assets/screenshots/05-highlighting.png) |
 
 <details>
 <summary>Український інтерфейс</summary>
 
-![Каталог демонстраційних пристроїв українською](assets/screenshots/01-hosts-uk.jpg)
+![Каталог демонстраційних пристроїв українською](assets/screenshots/01-hosts-uk.png)
 
-![Налаштування демонстраційного пристрою Cisco IOS українською](assets/screenshots/02-device-platform-uk.jpg)
+![Налаштування демонстраційного пристрою Cisco IOS українською](assets/screenshots/02-device-platform-uk.png)
 
 </details>
 
