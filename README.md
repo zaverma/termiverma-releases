@@ -1,39 +1,40 @@
 # Termiverma
 
-**SSH, Telnet and local terminals for network engineers on macOS and Linux.**
+**SSH, SFTP, Telnet and local terminals for network engineers on macOS and Linux.**
 
 [Download the latest release](https://github.com/zaverma/termiverma-releases/releases/latest)
 · [All releases](https://github.com/zaverma/termiverma-releases/releases)
+· [Technology stack](TECHNOLOGY_STACK.md)
 · [Website](https://zaverma.com)
 
-Termiverma brings terminal sessions, device inventory, saved accounts and command
-snippets into one desktop workspace. Split terminals, connect through an SSH
-bastion, keep an offline inventory and reuse command libraries. **Factory for
-Pro** runs snippets or local Ansible playbooks against selected devices, with a
-queue, per-device results and cancellation.
+Termiverma brings terminals, device inventory, saved accounts, snippets and file
+transfers into one desktop workspace. Connect through an SSH bastion, compare
+output in split terminals and copy files over SFTP while your sessions keep
+running. **Factory for Pro** runs snippets or local Ansible playbooks against
+selected devices, with a queue, per-device results and cancellation.
 
-This guide covers **Termiverma 0.6.18 Direct** for macOS and Linux.
+This guide covers **Termiverma 0.6.19 Direct** for macOS and Linux.
 Available installers and their release notes are listed on the
 [release page](https://github.com/zaverma/termiverma-releases/releases/latest).
 
 This repository distributes application binaries, update metadata and release
-notes. Termiverma is proprietary commercial software by **zaverma**; its source
+notes. Termiverma is proprietary commercial software by **zaverma**. Its source
 code is not distributed here.
 
-## What's new in 0.6.18
+## What's new in 0.6.19
 
-- **Bulk editing in Hosts.** Select devices across pages, review changes to
-  accounts, connection settings and tags, and undo the last batch. Hide or
-  restore imported tags locally while keeping NetBox unchanged.
-- **CSV inventory transfer.** Import local devices with a row-by-row preview,
-  update matching hosts by choice and export local hosts to a new file.
-- **Quick Connect links.** Open a prefilled SSH or Telnet tab from a browser
-  or another app. Review the destination and choose **Connect** when ready.
-- **Factory reports (Pro).** Export a saved job to CSV, HTML or JSON. Include
-  every device or just the devices matching a status such as Failed.
-- **Linux packages.** The Fedora RPM fixes executable permissions and the
-  application menu entry. AppImage, DEB and RPM use a rounded Termiverma icon
-  for windows and desktop launchers.
+- **[Files](#files-and-sftp) is included in Free.** Open a local folder or an
+  SFTP server on either side. Copy files in both directions or transfer them
+  between two servers through your computer.
+- **Terminal search.** Keep the search bar open while typing in the terminal.
+  On macOS, the new inline bar also supports case-sensitive searches, whole
+  words and regular expressions.
+- **Large inventories.** Hosts starts loading results as soon as you change
+  pages, filters or sort order. Quick Connect looks up exact IP addresses
+  faster, and NetBox refreshes skip rewriting unchanged devices.
+- **Updates on macOS and Linux.** This version recognizes the corrected
+  Cloudflare download paths. GitHub Releases remains the backup source.
+  See [upgrading from earlier versions](#updates-and-download-files).
 
 ## At a glance
 
@@ -46,6 +47,7 @@ code is not distributed here.
 | **Accounts** | Reuse password or SSH-identity accounts; keep secret material in encrypted Vault and non-secret definitions independently. |
 | **Forgot password** | Reset managed secrets after explicit confirmation while retaining available names, logins, links and configuration. |
 | **Snippets** | Organize local commands, sync read-only Git libraries and pin frequently used commands to the terminal context menu. |
+| **Files** | Browse local folders and SFTP servers side by side. Copy selected files, monitor progress and cancel transfers. |
 | **Factory — Pro** | Run reviewed SSH snippet jobs or local Ansible playbooks, track progress, search past runs and export device results. |
 | **Terminal Logs** | Opt in to encrypted session recordings, read-only playback and explicit text export, with configurable retention. Recording starts **off**. |
 | **Application logs** | Enable optional Debug Mode for bounded local diagnostics and lock reasons, separate from terminal output. |
@@ -109,6 +111,11 @@ come from ranges reserved for documentation.
   home directory.
   Switching Connections / Local retains running sessions. Closing a window ends
   its sessions; sessions in other windows continue.
+- Press **⌘F** on macOS or **Ctrl+F** on Linux to search the active terminal.
+  Press Enter or Shift+Enter in the search field to step through matches.
+  Click the terminal to resume typing with the search still visible. On macOS,
+  open the search menu to choose **Contains**, **Match case**, **Whole words**
+  or **Regular expression**.
 - Customize terminal palettes and highlighting for network addresses, URLs and
   hostnames. Add literal word, phrase and symbol rules with custom colors, case
   sensitivity and priority. Choose **Match** for literal text or **Whole fragment**
@@ -267,6 +274,37 @@ file on another computer.
   like **Run**. Press Escape to dismiss the menu. Terminal programs that
   capture mouse events keep control of the mouse.
 
+### Files and SFTP
+
+Open **Files** in the sidebar below **Snippets**. On first use, both panels
+start empty.
+
+1. Choose **Open local folder** or **Connect via SFTP** in each panel.
+   For SFTP, enter a server address or select a host from your inventory.
+   Choose a saved account or sign in manually. You can route the connection
+   through one SSH bastion. Verify the SSH fingerprints when prompted.
+2. Double-click a folder to open it. For a local panel, the folder you chose
+   is the top level. Use **Show hidden files** to include dotfiles.
+3. Select one or more files with the checkboxes, then choose **Copy right**
+   or **Copy left**. You can also drag files to the other panel. If a name
+   already exists, choose **Replace**, **Skip** or **Cancel**.
+
+Transfers continue when you switch back to Terminal. Each SFTP panel has its
+own connection. Disconnecting it leaves terminal tabs open. Direct remembers
+the last accessible local folder on each side. For remote locations, choose a
+recent server and confirm the connection to revisit its last folder.
+
+You can create folders, rename items and permanently delete a file or an empty
+folder after confirmation. Select individual files for copying. To copy a
+folder's contents, open it and select the files inside. Files can display
+folders with up to 20,000 entries. Transfers between servers stream through
+Termiverma without saving a full local copy.
+
+The server must support SFTP v3. Replacing a remote file requires the
+`posix-rename@openssh.com` extension and may change the file's owner or
+permissions. An interrupted connection can leave a temporary `.part` file
+on the server.
+
 ### Factory — Pro automation
 
 - Select Inventory devices and an existing snippet or local YAML playbook.
@@ -353,7 +391,7 @@ user permissions and can access resources beyond the selected Inventory targets.
 ### Free, Pro and Team
 
 - **Free** includes SSH/Telnet and Local terminals, Workspaces, Hosts, accounts,
-  ordinary snippets, Git/NetBox integration, highlighting and optional terminal
+  snippets, Files with SFTP, Git/NetBox integration, highlighting and optional terminal
   Logs. Licensing adds no host or tab limits to these existing features.
 - **Pro** adds Factory execution. In **Settings → License**, export an activation
   request, send it to `support@termiverma.com` and import the signed `.lic` file.
@@ -456,7 +494,7 @@ install it with APT from the directory where you saved it. Use the downloaded
 filename in the command. For example:
 
 ```sh
-sudo apt install ./Termiverma_0.6.18_amd64.deb
+sudo apt install ./Termiverma_0.6.19_amd64.deb
 ```
 
 Use the same procedure to install a newer DEB over your current version.
@@ -469,7 +507,7 @@ the following command from the download directory. Use the filename of your
 downloaded package.
 
 ```sh
-sudo dnf install ./Termiverma-0.6.18-1.x86_64.rpm
+sudo dnf install ./Termiverma-0.6.19-1.x86_64.rpm
 ```
 
 To update your RPM installation, download the newer package and install it with
@@ -500,7 +538,8 @@ playbooks require a compatible local Ansible environment as described above.
 | Open / close Snippets for the active terminal | ⌘Shift+S | Ctrl+Shift+S |
 | Switch the active Workspace pane | ⌘Option+Arrow | Ctrl+Alt+Arrow |
 | Search the active terminal output | ⌘F | Ctrl+F |
-| Next / previous search match, from the search input | Enter / Shift+Enter | Enter / Shift+Enter |
+| Next search match, from the search input | Enter or ⌘G | Enter |
+| Previous search match, from the search input | Shift+Enter or ⌘Shift+G | Shift+Enter |
 | Close terminal search or Snippets, with focus inside the panel | Escape | Escape |
 | Rename a focused tab | F2 | F2 |
 | Open the focused tab's context menu | Shift+F10 | Shift+F10 |
@@ -530,20 +569,26 @@ still used the restart mechanism in 0.6.14.
 
 The updater signing key changed in **0.6.10**. Installations using the older
 key need a one-time manual replacement with an official macOS DMG or Linux
-AppImage. Quit Termiverma first and retain its application data. Version 0.6.18
+AppImage. Quit Termiverma first and retain its application data. Version 0.6.19
 uses the updater key introduced in 0.6.10.
 
-Starting with **0.6.17**, update checks use [updates.termiverma.com](https://updates.termiverma.com/latest.json)
+Termiverma checks [updates.termiverma.com](https://updates.termiverma.com/latest.json)
 first, with GitHub Releases as a backup. Downloads have a 30-second inactivity
 timeout and can continue past 30 minutes while data keeps arriving. If the
 primary transfer fails, Termiverma can restart it from GitHub for the same
 version, platform, package format and signature. A failed signature check
 stops the update.
 
-When upgrading **to** 0.6.18, your installed version still handles the
-download. Versions 0.6.6 through 0.6.16 allow 30 minutes in total. Versions
-0.6.4 and 0.6.5 allow five minutes. If the timeout prevents the upgrade,
-download the installer manually.
+When upgrading **to 0.6.19**, the installed version handles the download.
+Versions **0.6.17 and 0.6.18** use GitHub for this upgrade because they
+reject the corrected Cloudflare package paths. Older versions use GitHub
+only. Versions 0.6.6 through 0.6.16 allow 30 minutes in total. Versions
+0.6.4 and 0.6.5 allow five minutes. If the download times out, get the
+installer from the [release page](https://github.com/zaverma/termiverma-releases/releases/latest).
+
+To check which source supplied a package in 0.6.19, enable **Settings → Logs →
+Debug Mode** before downloading. In **Logs → Application logs**, look for
+**Update source** on the `updater_signature_verified` event.
 
 Release assets may include `.sig`, `latest.json` and `SHA256SUMS` alongside the
 installers. Signature and manifest files support the in-app updater; they are
@@ -553,7 +598,7 @@ update is installed.
 
 ## Scope and ownership
 
-Serial/USB console access, SCP/SFTP transfers, configuration comparison, full
+Serial/USB console access, SCP transfers, configuration comparison, full
 application data transfer, KeePassXC integration and server-side jobs remain
 planned. Factory runs local jobs with Pro.
 
