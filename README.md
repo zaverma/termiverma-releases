@@ -1,6 +1,6 @@
 # Termiverma
 
-**SSH, SFTP, Telnet and local terminals for network engineers on macOS and Linux.**
+**SSH, Telnet, serial consoles and file transfers for network engineers on macOS and Linux.**
 
 [Download the latest release](https://github.com/zaverma/termiverma-releases/releases/latest)
 · [All releases](https://github.com/zaverma/termiverma-releases/releases)
@@ -9,11 +9,11 @@
 
 Termiverma brings terminals, device inventory, saved accounts, snippets and file
 transfers into one desktop workspace. Connect through an SSH bastion, compare
-output in split terminals and copy files over SFTP while your sessions keep
-running. **Factory for Pro** runs snippets or local Ansible playbooks against
+output in split terminals and copy files over SFTP or SCP while your sessions
+keep running. **Factory for Pro** runs snippets or local Ansible playbooks against
 selected devices, with a queue, per-device results and cancellation.
 
-This guide covers **Termiverma 0.6.19 Direct** for macOS and Linux.
+This guide covers **Termiverma 0.7 Direct** for macOS and Linux.
 Available installers and their release notes are listed on the
 [release page](https://github.com/zaverma/termiverma-releases/releases/latest).
 
@@ -21,43 +21,49 @@ This repository distributes application binaries, update metadata and release
 notes. Termiverma is proprietary commercial software by **zaverma**. Its source
 code is not distributed here.
 
-## What's new in 0.6.19
+## What's new in 0.7
 
-- **[Files](#files-and-sftp) is included in Free.** Open a local folder or an
-  SFTP server on either side. Copy files in both directions or transfer them
-  between two servers through your computer.
-- **Terminal search.** Keep the search bar open while typing in the terminal.
-  On macOS, the new inline bar also supports case-sensitive searches, whole
-  words and regular expressions.
-- **Large inventories.** Hosts starts loading results as soon as you change
-  pages, filters or sort order. Quick Connect looks up exact IP addresses
-  faster, and NetBox refreshes skip rewriting unchanged devices.
-- **Updates on macOS and Linux.** This version recognizes the corrected
-  Cloudflare download paths. GitHub Releases remains the backup source.
-  See [upgrading from earlier versions](#updates-and-download-files).
+- **[SCP transfers](#scp-transfers).** Upload or download a single file on
+  equipment that supports classic SCP. Files now uses the same account picker
+  as Quick Connect.
+- **[File history](#file-operation-history).** Optionally record encrypted
+  transfer details and see where a failed transfer stopped.
+- **[Serial consoles](#serial-consoles-pro) for Pro.** Open a USB or serial
+  console alongside your SSH sessions in a Workspace.
+- **[Insert password](#insert-a-saved-password).** Choose which accounts
+  appear in the terminal menu. Confirm each insertion and press Enter yourself.
+- **Hosts and snippets.** Select a page of devices, then extend the selection
+  to every match. Renamed Git snippets now refresh in the terminal context menu.
+- **macOS.** The sidebar, tabs and search bar blend into the window, and the
+  toolbar adapts to light and dark terminal backgrounds.
+- **Linux.** Local shells launched from an AppImage now use the system's GIO
+  modules, avoiding startup errors caused by bundled library paths.
 
 ## At a glance
 
 | Feature | What you can do |
 | --- | --- |
-| **Terminals** | Connect over SSH or Telnet, open local shells, search output and manage separate Connections / Local tab groups. |
-| **Workspaces** | Combine up to four terminals in columns, rows or a 2×2 grid; resize, detach and move live sessions between windows. |
+| **Terminals** | Open SSH, Telnet and local shells in the same tab bar and search their output. |
+| **Workspaces** | Mix up to four local and remote terminals in columns, rows or a 2×2 grid. Resize, detach and move live sessions between windows. |
 | **SSH bastion** | Assign an inventory host as a gateway and save SSH/Telnet routes per device or choose a gateway in Quick Connect. |
 | **Hosts and NetBox** | Search and group devices, edit selections in bulk, transfer local hosts by CSV and browse an offline NetBox cache. |
-| **Accounts** | Reuse password or SSH-identity accounts; keep secret material in encrypted Vault and non-secret definitions independently. |
+| **Accounts** | Organize password and SSH identity accounts in folders. Vault encrypts secrets separately from account names and logins. |
 | **Forgot password** | Reset managed secrets after explicit confirmation while retaining available names, logins, links and configuration. |
 | **Snippets** | Organize local commands, sync read-only Git libraries and pin frequently used commands to the terminal context menu. |
-| **Files** | Browse local folders and SFTP servers side by side. Copy selected files, monitor progress and cancel transfers. |
+| **Files** | Browse local folders and SFTP servers, transfer individual files over SCP and opt in to encrypted file history. |
+| **Serial — Pro** | Open a serial or USB console in a terminal tab and reconnect after restoring the adapter. |
 | **Factory — Pro** | Run reviewed SSH snippet jobs or local Ansible playbooks, track progress, search past runs and export device results. |
 | **Terminal Logs** | Opt in to encrypted session recordings, read-only playback and explicit text export, with configurable retention. Recording starts **off**. |
 | **Application logs** | Enable optional Debug Mode for bounded local diagnostics and lock reasons, separate from terminal output. |
-| **Appearance** | Use English or Ukrainian, Light / Dark / System appearance, adjustable terminal text size, palettes and custom word highlighting. |
+| **Appearance** | Use English or Ukrainian, Light / Dark / System appearance, a choice of monospace fonts and sizes, palettes and custom word highlighting. |
 | **Updates** | Check for signed in-app updates on supported macOS bundles and Linux AppImages. |
 
 ## Screenshots
 
 These macOS screenshots use fictional devices and login names. IP addresses
-come from ranges reserved for documentation.
+come from ranges reserved for documentation. [Browse all screenshots](assets/screenshots/).
+
+![Two switch consoles side by side in a Termiverma Workspace](assets/screenshots/09-workspaces.png)
 
 ![Hosts catalogue showing fictional device names, addresses, usernames and statuses](assets/screenshots/01-hosts.png)
 
@@ -65,10 +71,14 @@ come from ranges reserved for documentation.
 | --- | --- |
 | ![Quick Connect with a demonstration SSH address and username](assets/screenshots/04-quick-connect.png) | ![Cisco IOS device settings with the Inventory platform used by Ansible](assets/screenshots/02-device-platform.png) |
 | **Snippets library** | **Custom highlighting** |
-| ![Read-only diagnostic snippets organized in folders](assets/screenshots/03-snippets.png) | ![The dl-sw rule using Whole fragment highlighting](assets/screenshots/05-highlighting.png) |
+| ![Local diagnostic snippets organized in folders](assets/screenshots/03-snippets.png) | ![The dl-sw rule using Whole fragment highlighting](assets/screenshots/05-highlighting.png) |
+| **Quick Snippets in dark mode** | **Session history** |
+| ![Quick Snippets in the terminal context menu](assets/screenshots/07-quick-snippets-dark.png) | ![Recorded terminal sessions in Logs](assets/screenshots/04-logs.png) |
 
 <details>
 <summary>Український інтерфейс</summary>
+
+![Термінал із відкритою панеллю сніпетів](assets/screenshots/02-terminal-uk.png)
 
 ![Каталог демонстраційних пристроїв українською](assets/screenshots/01-hosts-uk.png)
 
@@ -82,24 +92,32 @@ come from ranges reserved for documentation.
 
 - Connect from Quick Connect, Hosts or connection history. Typed addresses are
   used as entered, with an IP's CIDR suffix removed before connecting. Inventory
-  suggestions are selected explicitly; they never replace your address silently.
-- SSH negotiates modern algorithms first and includes compatibility support for
-  supported older network equipment. Host-key verification is mandatory: first
-  use asks for trust, and changed keys require review of both fingerprints and
-  explicit acceptance before authentication.
+  suggestions never replace your address unless you select one.
+- SSH prefers modern algorithms and supports selected older network equipment.
+  On the first connection, verify and approve the host key. If the key changes,
+  review both fingerprints and explicitly accept the change before authentication.
 - Use password, keyboard-interactive, saved SSH identities, supported local
   identity-file or SSH-agent authentication. Import OpenSSH Ed25519/RSA/ECDSA
   keys, including encrypted OpenSSH, or unencrypted PEM in **Accounts → SSH
   identities**, then select an identity in an account. One identity can serve
   multiple usernames. A rejected selected key never silently falls back to
   another key, agent or password.
+- Organize saved accounts into folders in **Accounts**. In **Quick Connect**,
+  browse folders or search by account name or username. Moving an account
+  keeps its host assignments and default status.
 - Mark an inventory host as an **SSH jump host / bastion** and assign it to
-  other hosts, or choose a gateway in Quick Connect. A route uses one SSH gateway;
-  the destination keeps its own SSH/Telnet protocol, port and account.
+  other hosts, or choose a gateway in Quick Connect. A route uses one SSH gateway.
+  The destination keeps its own SSH/Telnet protocol, port and account.
 - Select a saved password account for direct or routed Telnet. The confirmation
   names the destination and warns that the Telnet leg is unencrypted. Manual
   sign-in is available for devices that use custom prompts.
-- Drag a tab onto another terminal's edge to create a Workspace.
+- Choose **Local terminal** on the Quick Connect home page to open a new tab.
+  The shell starts in your home directory. Select **Terminal** again in the
+  sidebar to return to the home page.
+- Use **+**, **⌘T** on macOS or **Ctrl+T** on Linux to open a blank Quick
+  Connect tab. In that tab, **Local terminal** and **Connect** both replace
+  the form in place, keeping the tab's position and any custom title.
+- Drag a local, SSH or Telnet tab onto another terminal's edge to create a Workspace.
   Hover over a different tab during the drag to reveal its terminal. Up to four
   panes support columns, rows and a **2×2** grid. Resize boundaries, detach a pane
   into an ordinary tab or move individual terminals between application windows
@@ -107,10 +125,8 @@ come from ranges reserved for documentation.
   windows, hold Command on macOS or Ctrl on Linux when starting the drag.
 - Reorder or rename tabs, duplicate a connection from its context menu, choose
   remote-tab title formats, search output and reconnect ended sessions.
-  Duplicate opens an independent session. Local terminals open a shell in your
-  home directory.
-  Switching Connections / Local retains running sessions. Closing a window ends
-  its sessions; sessions in other windows continue.
+  Duplicate opens an independent session. Switching tabs keeps the other
+  terminals running. Closing a window ends only the sessions in that window.
 - Press **⌘F** on macOS or **Ctrl+F** on Linux to search the active terminal.
   Press Enter or Shift+Enter in the search field to step through matches.
   Click the terminal to resume typing with the search still visible. On macOS,
@@ -120,12 +136,15 @@ come from ranges reserved for documentation.
   hostnames. Add literal word, phrase and symbol rules with custom colors, case
   sensitivity and priority. Choose **Match** for literal text or **Whole fragment**
   to color the entire non-whitespace fragment containing the rule, including
-  punctuation and port names. Existing rules default to Match; phrases with
+  punctuation and port names. Existing rules default to Match. Phrases with
   spaces use Match. Changes apply to open terminals and refresh while scrolling
   through history. Unusually long fragments whose match lies outside the
   bounded inspected context may remain unhighlighted in the visible area.
-- Set terminal text size from **8 to 32 px** in **Settings → Terminal**, with a
-  preview and reset. Open terminals and Workspace panes update without reconnecting.
+- Choose an installed monospace font and a size from **8 to 32 px** in
+  **Settings → Terminal**. Open terminals and Workspace panes update without
+  reconnecting. Use **Refresh fonts** after installing a font. If the selected
+  font is missing, Termiverma keeps your preference and uses the default fonts
+  until it returns.
   Keep independent palettes or enable **Follow application theme** and select
   Light/Solarized Light and Dark/Solarized Dark profiles, including custom colors.
 - Set typography per display in **Settings → Appearance**. Choose Standard,
@@ -136,11 +155,10 @@ come from ranges reserved for documentation.
   errors priority, then waiting panes, and turns green when all panes are ready.
 - macOS uses rounded tabs with small close buttons shown on hover or keyboard
   focus and a neutral circular background under the close pointer. Inactive tab
-  hover changes the background without adding an outline. Controls, dialogs and
-  menus have consistent rounding; New window and Lock share a compact capsule.
-  Glass/transparency effects remain planned. Linux provides
-  minimize, maximize/restore and close controls, plus mouse-wheel and horizontal
-  trackpad scrolling for overflowing tab lists.
+  hover changes the background without adding an outline. Hiding and reopening
+  the sidebar keeps its scroll position and respects Reduce Motion.
+- Linux provides minimize, maximize/restore and close controls, plus mouse-wheel
+  and horizontal trackpad scrolling for overflowing tab lists.
 - Choose the preferred browser for NetBox pages and external links in Settings.
   Connection errors can be expanded and copied for troubleshooting.
 
@@ -153,9 +171,10 @@ Keep credentials and commands out of links.
 
 The link opens a new Quick Connect tab. If the app is locked, the request waits
 for you to unlock it. Review the destination and press **Connect**. The usual
-Vault, route and SSH host key checks apply. macOS, DEB and RPM packages register
-the link handler. For AppImage, create or update the launcher in **Settings →
-About → Application shortcut**.
+Vault, route and SSH host key checks apply. The macOS app declares the link
+handler. On Linux, open **Settings → About → Application shortcut**. For AppImage,
+create or update the shortcut first if prompted. Choose **Use for termiverma://
+links** to open links with this installation of Termiverma (AppImage, DEB or RPM).
 
 ### Hosts and read-only NetBox inventory
 
@@ -181,9 +200,11 @@ About → Application shortcut**.
 
 #### Edit multiple devices
 
-Select rows individually, Shift-click a range or use the header checkbox for a
-page. You can extend the selection to all matches across pages. **Select entire
-inventory** also includes devices outside the current filter.
+Select rows individually, Shift-click a range or use the header checkbox for the
+current page. Once the page is selected, a second checkbox above the table shows
+the total across all pages. Check it to select every matching device. Clear
+filters and search first to select the entire inventory. Changing a filter or
+search clears the selection. Sorting and paging preserve it.
 
 Choose **Edit selected** and check only the fields you want to change. Accounts,
 protocols, ports, SSH bastions and local tags apply to both local and NetBox
@@ -227,13 +248,20 @@ file on another computer.
   are stored independently in a private local catalogue. Application lock and
   Vault have configurable inactivity timeouts.
   Turning off the UI lock keeps Vault encrypted at rest.
-  The persistent header lock uses an open/closed icon for its current action;
-  it opens the existing unlock flow and offers Vault setup on a new installation.
+  The lock icon in the header opens the unlock prompt or offers Vault setup
+  on a new installation.
   To investigate unexpected locks, enable Debug Mode in **Settings → Logs**.
-- Imported keys keep their original bytes and encryption inside Vault; the
+- **Touch ID** is off by default and requires a compatible Mac and a build
+  signed for Keychain access. Unlock Vault, turn on **Settings → Security →
+  Touch ID**, confirm your master password and follow the macOS prompt.
+  Choose **Unlock with Touch ID** the next time the app or Vault locks.
+  Termiverma saves the Vault key in Keychain on this Mac only. Keep your
+  master password available for manual unlock. Set up Touch ID again after
+  adding or removing fingerprints or changing or resetting the master password.
+- Imported keys keep their original bytes and encryption inside Vault. The
   original file is unchanged. Passphrases are requested when needed unless
-  explicitly saved. Shared identity replacement retains account references;
-  an identity cannot be deleted while an account still references it.
+  explicitly saved. Replacing a shared identity keeps account references.
+  An identity cannot be deleted while an account still references it.
 - **Forgot password?** is available on the startup lock screen, in Unlock Vault
   and in **Settings → Security**. Native verification uses macOS Touch ID/system
   password, Windows Hello desktop interop on Windows 11+, or the current user's
@@ -245,12 +273,12 @@ file on another computer.
   private keys and saved key passphrases. Available account/identity names,
   usernames and links, inventory/groups, integration URLs/configuration, offline
   caches, history, snippets, trusted host keys and preferences remain. Accounts
-  are marked as needing credentials; external key files and system Git credentials
+  are marked as needing credentials. External key files and system Git credentials
   are untouched. Active/queued Factory work and pending credential operations
-  stop; established interactive terminals stay open.
+  stop. Established interactive terminals stay open.
 - Unlock a legacy v1–v3 Vault once to migrate its encrypted definitions to v4.
-  Without that unlock, unknown account names/logins cannot be reconstructed;
-  the reset warning explains this limitation. Older applications cannot open
+  Without that unlock, unknown account names/logins cannot be reconstructed.
+  The reset warning explains this limitation. Older applications cannot open
   v4. Backups need both `credentials.vault` and `credential-catalog.sqlite` from
   the Vault directory. Reset is irreversible and creates no automatic secret backup.
 - Create local snippets in nested folders or sync multiple public/private HTTPS
@@ -274,6 +302,20 @@ file on another computer.
   like **Run**. Press Escape to dismiss the menu. Terminal programs that
   capture mouse events keep control of the mouse.
 
+#### Insert a saved password
+
+In **Accounts**, edit a password account, enable **Show this account in the
+terminal’s Insert password menu** and save. At a trusted hidden password
+prompt in an SSH, Telnet or local session, right-click, choose the account
+under **Insert password** and confirm the destination. Termiverma sends the
+password without using the clipboard or pressing Enter.
+
+Check the actual recipient yourself, especially in a nested connection.
+An ordinary command prompt may display the password or save it in shell
+history. Telnet can transmit it in plaintext. If recording is active,
+confirming stops recording for the rest of that session before sending the
+password. Earlier output stays available.
+
 ### Files and SFTP
 
 Open **Files** in the sidebar below **Snippets**. On first use, both panels
@@ -281,7 +323,8 @@ start empty.
 
 1. Choose **Open local folder** or **Connect via SFTP** in each panel.
    For SFTP, enter a server address or select a host from your inventory.
-   Choose a saved account or sign in manually. You can route the connection
+   Browse accounts by folder, search by name or username, or sign in manually.
+   Unlock Vault directly from the account picker. You can route the connection
    through one SSH bastion. Verify the SSH fingerprints when prompted.
 2. Double-click a folder to open it. For a local panel, the folder you chose
    is the top level. Use **Show hidden files** to include dotfiles.
@@ -305,17 +348,42 @@ The server must support SFTP v3. Replacing a remote file requires the
 permissions. An interrupted connection can leave a temporary `.part` file
 on the server.
 
+#### SCP transfers
+
+Open a local folder in one Files panel. In the other, choose **Connect via SCP**,
+select a device and account, then click **Continue**. Choose **Upload** or
+**Download** and enter the remote path including the filename, for example
+`/test.txt`. For uploads, select one local file. For downloads, use **Save as**
+to change the local filename.
+
+Classic SCP transfers one file at a time without listing remote directories.
+Each transfer opens a fresh SSH connection. Check the destination before
+confirming an upload. SCP cannot check whether the remote file already exists,
+and an interrupted upload can leave a partial file on the device.
+
+### Serial consoles (Pro)
+
+In **Serial**, select a port and match the device's baud rate, data bits, parity,
+stop bits and flow control. Defaults are 9600 baud, 8 data bits, no parity,
+1 stop bit and no flow control. Choose **Connect** to open a terminal tab.
+Termiverma remembers the last successful line settings. You choose the port
+each time.
+
+After unplugging an adapter, verify its port before using **Reconnect**.
+If the port name changed, select the new port in **Serial**. Serial sessions
+do not use saved account passwords or terminal recording.
+
 ### Factory — Pro automation
 
 - Select Inventory devices and an existing snippet or local YAML playbook.
   Use the platform filter to select compatible devices for the job.
   Review the exact commands/resource, targets and execution settings before
   confirming the run. Factory requires a valid Pro license with **Factory** access.
-  Compact selection/resource cards open full selection and read-only previews;
-  execution uses a device-status workspace with a separate Live log.
+  Open a selection card to review devices or preview the snippet or playbook.
+  During a run, follow each device's status and the live log.
   When saved target/bastion credentials are needed, unlock Vault before native
   preparation and enqueue. Locking after review requires a fresh review and
-  confirmation; cancelling unlock does not create a job.
+  confirmation. Cancelling unlock does not create a job.
 - By default, first connect to each target interactively to review and trust its
   SSH host key. Snippet and Ansible jobs each offer a **Trust unknown SSH host
   keys** option, off by default and confirmed per job. It can save an unknown
@@ -335,23 +403,23 @@ on the server.
 - Commands run in order with prompt-based completion. A command and its following
   blank rows are sent together as explicit Enter input before waiting for the
   next prompt. Ordinary CLI errors stop the target by default. Explicitly choose
-  **Continue after CLI errors** before review to send the remaining commands;
-  any observed error still results in failure. Paging, access/connection failures,
-  additional credentials, timeouts and insufficient input still stop the target;
-  the app does not invent confirmation responses. This choice does not change
+  **Continue after CLI errors** before review to send the remaining commands.
+  Any observed error still results in failure. Paging, access/connection failures,
+  additional credentials, timeouts and insufficient input still stop the target.
+  The app does not invent confirmation responses. This choice does not change
   Ansible's execution rules.
 - Ansible runs on your computer using an installed **`ansible-playbook`**.
   Settings can detect it or use an explicit executable path. Map each inventory
-  platform to a supported connection plugin; Network CLI also requires an
+  platform to a supported connection plugin. Network CLI also requires an
   explicit Ansible network OS, such as `cisco.ios.ios`.
 - Supported Ansible connections are **`ansible.builtin.ssh`** and
   **`ansible.netcommon.network_cli` through libssh**. Network CLI saved passwords
-  work with ansible-core **2.18 / 2.19**; builtin SSH saved passwords require
+  work with ansible-core **2.18 / 2.19**. Built-in SSH saved passwords require
   **2.19**. Network CLI also supports one unencrypted identity file, but not
   agent-only authentication, encrypted-key passphrases, MFA or `enable`/`become`.
   Ansible routes through a bastion are not supported.
-  Imported Vault key accounts are currently rejected explicitly by Ansible;
-  its supported external unencrypted identity-file path remains separate.
+  Ansible cannot use imported Vault key accounts. Use an external unencrypted
+  identity file for key-based authentication.
 - Factory Network CLI uses AES-GCM and AES-CTR in both profiles, with
   full-length SHA-2 HMACs for AES-CTR. **Compatible** also supports group14-SHA1,
   group1-SHA1, `ssh-rsa`, HMAC-SHA1 and AES-CBC for selected older devices.
@@ -365,17 +433,18 @@ on the server.
   and a first Cisco playbook.
 - View progress, connection results, readable device output and cancellation
   from Factory or its activity indicator. Ansible output uses readable names and
-  addresses from the reviewed job; unknown/controller output stays general.
+  addresses from the reviewed job. Controller output and messages without a
+  device match stay in the general log.
   **View log** and **Show all devices** clear device/status filters and open the
-  general log; selecting a device opens its personal log with a visible scope.
+  general log. Select a device to open its individual log.
   Return to Factory in the same window to resume the selected job and filter.
   When Auto-scroll is off, the log resumes at the previous reading position.
   Empty personal logs explain the device's state, suppressed or omitted output.
   `no_log` task details remain protected. Jobs continue when you navigate to
   another page or close an individual window. Quitting the application ends
-  execution; already accepted remote commands cannot be rolled back. Hide all
-  job notifications to remove the header indicator; a new visible job restores
-  it. Hiding a notification does not cancel its job.
+  execution. Remote commands already accepted cannot be rolled back. Hide all
+  job notifications to remove the header indicator until a new job appears.
+  Hiding a notification does not cancel its job.
 
 **Logs → Factory history** stores searchable summaries and device outcomes for
 up to 30 days, with limits of 100 runs and 100,000 device results. Clearing the
@@ -390,31 +459,31 @@ user permissions and can access resources beyond the selected Inventory targets.
 
 ### Free, Pro and Team
 
-- **Free** includes SSH/Telnet and Local terminals, Workspaces, Hosts, accounts,
-  snippets, Files with SFTP, Git/NetBox integration, highlighting and optional terminal
-  Logs. Licensing adds no host or tab limits to these existing features.
-- **Pro** adds Factory execution. In **Settings → License**, export an activation
+- **Free** includes SSH/Telnet and local terminals, Workspaces, Hosts, accounts,
+  snippets, Files with SFTP and SCP, Git/NetBox integration, highlighting and optional
+  terminal and file logs. Licensing adds no host or tab limits to these features.
+- **Pro** adds Factory execution and serial consoles. In **Settings → License**, export an activation
   request, send it to `support@termiverma.com` and import the signed `.lic` file.
   Standard Pro licenses have an expiration date. Verification works offline
-  and the license is bound to the installation. Factory requires the
-  corresponding feature in the signed license.
+  and the license is bound to the installation. Factory and Serial each
+  require their corresponding feature in the signed license.
 - **Founder's Edition** includes lifetime Pro access and future Pro updates.
   Use the same offline activation process. **Settings → License** shows your
   Founding Member number and lifetime status. Existing Pro licenses keep their
   original expiration dates.
 - When Pro expires, existing Free features and user data remain available.
-  Accepted jobs can finish; while the app is unlocked, you can still inspect
+  Accepted jobs can finish. While the app is unlocked, you can still inspect
   their results and cancel ongoing jobs. New runs and queued-job dispatch need
-  a valid license. Without Factory access, its empty jobs section is hidden;
-  already admitted jobs remain visible.
-- **Team** is planned: employee license management, shared inventory/snippets,
+  a valid license. Without Factory access, the jobs section remains visible
+  only if it contains jobs.
+- **Team** plans include employee license management, shared inventory/snippets,
   connection audits and permission-controlled server-side execution. These
   services and online activation remain planned.
 
 ### Terminal Logs
 
 - **Logs**, above Settings in the sidebar, lists recorded terminal sessions with
-  their time and SSH connection result. Local terminals have no connection status;
+  their time and SSH connection result. Local terminals have no connection status.
   Telnet reports client startup without claiming a verified connection or login.
 - Double-click a session, press Enter or use View to open its output read-only,
   with recorded ANSI colors and terminal size changes. Viewing a log does not
@@ -423,8 +492,8 @@ user permissions and can access resources beyond the selected Inventory targets.
   sessions**, choose retention from **1 to 365 days** (default **30**), unlock
   Vault and open a new terminal. Locking Vault or disabling recording ends
   current recordings. Live terminal sessions continue.
-- Expired records are deleted automatically; individual deletion and Clear are
-  available. Recording is limited to 16 MiB per session and marks incomplete
+- Expired records are deleted automatically. You can also delete one recording
+  or clear the list. Recording is limited to 16 MiB per session and marks incomplete
   records if the limit or recording backpressure is reached. The viewer also
   bounds its retained scrollback and labels any display limit.
 - Output and connection details are encrypted locally with a key in Vault.
@@ -436,13 +505,27 @@ user permissions and can access resources beyond the selected Inventory targets.
   sensitive data. Hidden password input, provider secrets and application
   authentication challenges are excluded from recording.
 
+### File operation history
+
+Unlock Vault, enable **Settings → Logs → Record file operations** and choose
+**Save log settings**. Recording starts off and is independent of terminal
+recording. In **Logs → Files**, review local, SFTP and SCP operations, including
+full paths, device addresses, timing, available byte counts, results and the
+stage and reason for a failure when available.
+
+Vault protects paths and addresses with local encryption. Locking it hides the
+history and pauses recording. Operations that span a lock are omitted. The log
+excludes file contents, passwords, keys and raw server responses. File and
+terminal logs share the retention period. **Clear file logs** removes only
+file history.
+
 ### Application logs and Debug Mode
 
 Debug Mode starts **off**. Enable it in **Settings → Logs**, choose retention
 from **1 to 30 days** (default **7**) and save. **Logs → Application logs** then
 shows bounded diagnostic events, with page copying as JSON and confirmed
 clearing. Turning Debug Mode off stops collection and hides the application-log
-tab; retained events still follow the selected retention.
+tab. Retained events still follow the selected retention.
 
 These local, unencrypted diagnostics use fixed event/reason codes and exclude
 credentials, device names/addresses, commands and terminal input/output. They
@@ -454,9 +537,8 @@ the time, reason and operation that triggered the lock.
 ## Installation
 
 Download assets only from the [release page](https://github.com/zaverma/termiverma-releases/releases/latest)
-and choose the package for your operating system and CPU architecture. Packages
-are listed on each release; a format or architecture mentioned here is not a
-promise that it is available in every release.
+and choose the package for your operating system and CPU architecture.
+Available formats and architectures vary by release.
 
 ### macOS — Apple Silicon
 
@@ -469,8 +551,8 @@ before installing an update.
 
 ### Linux — AppImage
 
-Download the AppImage for your architecture, place it in a permanent location,
-make it executable and run it. For example, in the download directory:
+Download the AppImage for your architecture and place it in a permanent
+location. Run this command in that directory to make the file executable.
 
 ```sh
 chmod +x ./Termiverma_*.AppImage
@@ -481,20 +563,26 @@ first launch offers **Create shortcut / Not now** for the application menu and
 remembers the choice. No launcher is added automatically. You can also use
 **Settings → About → Application shortcut** to create, restore, update or remove
 the app-managed shortcut. If you move the AppImage, update its shortcut there.
-Existing package/custom launchers are preserved. Once created, pin Termiverma
-using your desktop environment's normal dock/favorites action.
+After an in-place update, Termiverma can add link support to its existing
+shortcut for that AppImage. It preserves custom and package launchers and
+your default link handler. Pin Termiverma using your desktop environment's
+usual dock or favorites action.
 
 AppImage supports signed in-app updates. Linux compatibility can vary with
 the distribution and desktop environment.
 
+When switching to DEB or RPM, quit the AppImage, unpin its old icon, then
+launch `/usr/bin/termiverma` and pin that window. You can keep the AppImage
+and its application menu shortcut.
+
 ### Linux — DEB (amd64)
 
 If the release includes the `amd64` DEB, download it, quit Termiverma and
-install it with APT from the directory where you saved it. Use the downloaded
-filename in the command. For example:
+install it with APT from the directory where you saved it. Replace the
+filename in this command if your download has a different name.
 
 ```sh
-sudo apt install ./Termiverma_0.6.19_amd64.deb
+sudo apt install ./Termiverma_0.7.0_amd64.deb
 ```
 
 Use the same procedure to install a newer DEB over your current version.
@@ -507,7 +595,7 @@ the following command from the download directory. Use the filename of your
 downloaded package.
 
 ```sh
-sudo dnf install ./Termiverma-0.6.19-1.x86_64.rpm
+sudo dnf install ./Termiverma-0.7.0-1.x86_64.rpm
 ```
 
 To update your RPM installation, download the newer package and install it with
@@ -532,7 +620,7 @@ playbooks require a compatible local Ansible environment as described above.
 
 | Action | macOS | Linux |
 | --- | --- | --- |
-| New tab in the selected Connections / Local group | ⌘T | Ctrl+T |
+| New Quick Connect tab | ⌘T | Ctrl+T |
 | Close the active tab or Workspace pane | ⌘W | Ctrl+W |
 | New application window | ⌘Shift+N | Ctrl+Shift+N |
 | Open / close Snippets for the active terminal | ⌘Shift+S | Ctrl+Shift+S |
@@ -546,9 +634,9 @@ playbooks require a compatible local Ansible environment as described above.
 | Copy selected terminal output | ⌘C | Ctrl+Shift+C, or Ctrl+C with a selection |
 
 On Linux, Ctrl+C without a selection retains its normal terminal interrupt
-behavior. In a Workspace, Close acts on the active pane. Tab shortcuts act on
-the current window and group; the permanent Quick Connect home is not closed
-by Close tab. A tab can also be renamed by
+behavior. In a Workspace, Close acts on the active pane. Tab shortcuts apply
+to the current window. The Quick Connect home page stays available when you
+close a tab. A tab can also be renamed by
 double-clicking it or using its context menu. macOS additionally offers **File →
 New Window** and **New Window** in the Dock menu.
 
@@ -559,8 +647,8 @@ while application content is locked or an approval dialog is open.
 ## Updates and download files
 
 Use **Settings → Updates** to check for a newer version. Installation requires an
-eligible packaged build and a published update for its platform. An update does
-not restart the application without your choice; restarting ends open sessions
+eligible packaged build and a published update for its platform. You choose when
+to restart the application. Restarting ends open sessions
 across all Termiverma windows and waits for Factory shutdown and cleanup.
 
 On macOS, in-app updates started from **0.6.15** wait for Termiverma to exit
@@ -569,7 +657,7 @@ still used the restart mechanism in 0.6.14.
 
 The updater signing key changed in **0.6.10**. Installations using the older
 key need a one-time manual replacement with an official macOS DMG or Linux
-AppImage. Quit Termiverma first and retain its application data. Version 0.6.19
+AppImage. Quit Termiverma first and retain its application data. Version 0.7
 uses the updater key introduced in 0.6.10.
 
 Termiverma checks [updates.termiverma.com](https://updates.termiverma.com/latest.json)
@@ -579,36 +667,36 @@ primary transfer fails, Termiverma can restart it from GitHub for the same
 version, platform, package format and signature. A failed signature check
 stops the update.
 
-When upgrading **to 0.6.19**, the installed version handles the download.
+When upgrading **to 0.7**, the installed version handles the download.
+Versions **0.6.19 and 0.6.20** support the current Cloudflare paths and GitHub fallback.
 Versions **0.6.17 and 0.6.18** use GitHub for this upgrade because they
 reject the corrected Cloudflare package paths. Older versions use GitHub
 only. Versions 0.6.6 through 0.6.16 allow 30 minutes in total. Versions
 0.6.4 and 0.6.5 allow five minutes. If the download times out, get the
 installer from the [release page](https://github.com/zaverma/termiverma-releases/releases/latest).
 
-To check which source supplied a package in 0.6.19, enable **Settings → Logs →
+To check which source supplied a package, enable **Settings → Logs →
 Debug Mode** before downloading. In **Logs → Application logs**, look for
 **Update source** on the `updater_signature_verified` event.
 
 Release assets may include `.sig`, `latest.json` and `SHA256SUMS` alongside the
-installers. Signature and manifest files support the in-app updater; they are
-not applications to open. `SHA256SUMS` lets you compare downloaded files with the
+installers. The in-app updater reads the signature and manifest files.
+`SHA256SUMS` lets you compare downloaded files with the
 published checksums. Signature verification remains mandatory before an in-app
 update is installed.
 
 ## Scope and ownership
 
-Serial/USB console access, SCP transfers, configuration comparison, full
-application data transfer, KeePassXC integration and server-side jobs remain
-planned. Factory runs local jobs with Pro.
+Configuration comparison, full application data transfer, KeePassXC integration
+and server-side jobs remain planned. Factory runs local jobs with Pro.
 
 Linux integration can vary by distribution and desktop environment. Test Factory
 jobs with a small group of lab devices before using a new device platform or
 Ansible collection version.
 
-Product information and contact: [zaverma.com](https://zaverma.com).
+Visit [zaverma.com](https://zaverma.com) for product information and contact details.
 
-Copyright © 2026 zaverma. All rights reserved. Termiverma is proprietary software;
-public access to release files does not grant a license to its source code.
+Copyright © 2026 zaverma. All rights reserved. Termiverma is proprietary software.
+Public access to release files does not grant a license to its source code.
 Third-party components retain their respective licenses and notices.
 See [Third-party notices](THIRD_PARTY_NOTICES.txt).
